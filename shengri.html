@@ -83,13 +83,13 @@
         /* 祝福语容器：成型后优雅淡入 */
         #wishes-panel {
             opacity: 0;
-            transform: translateY(14px);
+            transform: translate(-50%, 14px);
             transition: opacity 1.4s ease, transform 1.4s ease;
             pointer-events: none;
         }
         #wishes-panel.visible {
             opacity: 1;
-            transform: translateY(0);
+            transform: translate(-50%, 0);
         }
         .gold-title {
             background: linear-gradient(180deg, #fffdf5 0%, #f5deb3 55%, #d4af37 100%);
@@ -185,8 +185,8 @@
     <!-- 3D 渲染画布容器 -->
     <div id="canvas-container" class="w-full h-full absolute inset-0 z-0"></div>
 
-    <!-- 画面正中央祝福语排版层 -->
-    <div id="wishes-panel" class="absolute z-10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center w-[90%] max-w-md px-4">
+    <!-- 顶部正中央祝福语排版层 -->
+    <div id="wishes-panel" class="absolute z-10 top-5 left-1/2 text-center w-[90%] max-w-md px-4">
         <div class="font-script gold-title text-4xl sm:text-5xl md:text-6xl leading-none tracking-wide">
             Happy
         </div>
@@ -2033,6 +2033,17 @@
             }
 
             // 更新打开礼盒后的拍立得照片墙与 3D 装饰配件动画
+            // 先更新旋转，再同步世界矩阵，确保特写照片零滞后零抖动
+            if (elapsedSeq > 1.8 && !isDragging) {
+                cakeGroup.rotation.y += dt * 0.25 + handVelocityX;
+            }
+            handVelocityX *= Math.pow(0.92, dt * 60);
+            cakeGroup.rotation.x = rotX;
+            if (isDragging) {
+                cakeGroup.rotation.y = rotY;
+            }
+            cakeGroup.updateMatrixWorld(true);
+
             if (morphState === 'openGift' && giftSurpriseGroup && giftSurpriseGroup.visible) {
                 const lerpF = Math.min(1, dt * 3.8);
                 surpriseOrnaments.forEach((orb) => {
@@ -2051,7 +2062,7 @@
 
                 surprisePhotos.forEach((card, idx) => {
                     if (idx === focusedPhotoIdx) {
-                        // 直接锁定在镜头正前方，彻底消除旋转追赶带来的晃动
+                        // 使用最新更新后的世界矩阵，彻底消除滞后与抖动
                         const localT = cakeGroup.worldToLocal(focusWorld.clone());
                         card.position.copy(localT);
                         const targetQ = camera.quaternion.clone().premultiply(invCakeQuat);
@@ -2065,15 +2076,6 @@
                         card.scale.lerp(new THREE.Vector3(s, s, s), lerpF);
                     }
                 });
-            }
-            // 蛋糕/礼盒/星云在生成期间及抓取照片时都保持优雅自转（叠加挥手加速旋转速度）
-            if (elapsedSeq > 1.8 && !isDragging) {
-                cakeGroup.rotation.y += dt * 0.25 + handVelocityX;
-            }
-            handVelocityX *= Math.pow(0.92, dt * 60);
-            cakeGroup.rotation.x = rotX;
-            if (isDragging) {
-                cakeGroup.rotation.y = rotY;
             }
 
             // 8.2s 启动右侧祝福语逐字打字机
