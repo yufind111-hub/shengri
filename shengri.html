@@ -793,15 +793,6 @@
                 const lm = results.multiHandLandmarks[0];
                 const wrist = lm[0];
 
-                // 挥手横向移动控制加速旋转（保持不变）
-                if (lastHandX !== null) {
-                    const dx = wrist.x - lastHandX;
-                    if (Math.abs(dx) > 0.008) {
-                        handVelocityX = -dx * 1.4;
-                    }
-                }
-                lastHandX = wrist.x;
-
                 const palmScale = Math.hypot(lm[9].x - wrist.x, lm[9].y - wrist.y) || 0.15;
                 const pinchDist = Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y);
                 const pinchRatio = pinchDist / palmScale;
@@ -828,6 +819,15 @@
                 } else if (extendedCount >= 4) {
                     detected = 'OPEN';
                 }
+
+                // 只有在非捏合且未放大照片时，挥手才加速旋转（避免捏合手抖带动画面）
+                if (detected !== 'PINCH' && focusedPhotoIdx < 0 && lastHandX !== null) {
+                    const dx = wrist.x - lastHandX;
+                    if (Math.abs(dx) > 0.008) {
+                        handVelocityX = -dx * 1.4;
+                    }
+                }
+                lastHandX = wrist.x;
 
                 if (detected === this.pendingGesture) this.pendingCount++;
                 else { this.pendingGesture = detected; this.pendingCount = 1; }
@@ -2051,11 +2051,12 @@
 
                 surprisePhotos.forEach((card, idx) => {
                     if (idx === focusedPhotoIdx) {
+                        // 直接锁定在镜头正前方，彻底消除旋转追赶带来的晃动
                         const localT = cakeGroup.worldToLocal(focusWorld.clone());
-                        card.position.lerp(localT, 0.14);
+                        card.position.copy(localT);
                         const targetQ = camera.quaternion.clone().premultiply(invCakeQuat);
-                        card.quaternion.slerp(targetQ, 0.14);
-                        card.scale.lerp(new THREE.Vector3(1.35, 1.35, 1.35), 0.14);
+                        card.quaternion.copy(targetQ);
+                        card.scale.set(1.35, 1.35, 1.35);
                     } else {
                         card.position.lerp(card.userData.scatterPos, lerpF);
                         card.position.y += Math.sin(tNow * 1.6 + card.userData.phase) * 0.1;
