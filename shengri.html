@@ -305,17 +305,112 @@
         let musicTimer = null;
         let musicSynth = null;
         let bassSynth = null;
+        let currentSongIdx = 0;
 
-        const HAPPY_BIRTHDAY_SONG = {
-            tempo: 260,
-            osc: 'triangle',
-            notes: [
-                ['G4', 'C3'], ['G4', null], ['A4', 'C3'], ['G4', 'G3'], ['C5', 'C3'], ['B4', 'G3'], [null, null],
-                ['G4', 'G3'], ['G4', null], ['A4', 'G3'], ['G4', 'D3'], ['D5', 'G3'], ['C5', 'C3'], [null, null],
-                ['G4', 'C3'], ['G4', null], ['G5', 'C3'], ['E5', 'E3'], ['C5', 'C3'], ['B4', 'F3'], ['A4', 'F3'], [null, null],
-                ['F5', 'F3'], ['F5', null], ['E5', 'C3'], ['C5', 'C3'], ['D5', 'G3'], ['C5', 'C3'], [null, null], [null, null]
-            ]
-        };
+        // 3 种不同音色与节奏风格的生日歌配置
+        const BIRTHDAY_SONGS = [
+            {
+                name: '欢快生日歌',
+                tempo: 260,
+                osc: 'triangle',
+                bassOsc: 'sine',
+                env: { attack: 0.01, decay: 0.28, sustain: 0.12, release: 0.85 },
+                vol: -7,
+                bassVol: -13,
+                octaveShift: 0,
+                notes: [
+                    ['G4', 'C3'], ['G4', null], ['A4', 'C3'], ['G4', 'G3'], ['C5', 'C3'], ['B4', 'G3'], [null, null],
+                    ['G4', 'G3'], ['G4', null], ['A4', 'G3'], ['G4', 'D3'], ['D5', 'G3'], ['C5', 'C3'], [null, null],
+                    ['G4', 'C3'], ['G4', null], ['G5', 'C3'], ['E5', 'E3'], ['C5', 'C3'], ['B4', 'F3'], ['A4', 'F3'], [null, null],
+                    ['F5', 'F3'], ['F5', null], ['E5', 'C3'], ['C5', 'C3'], ['D5', 'G3'], ['C5', 'C3'], [null, null], [null, null]
+                ]
+            },
+            {
+                name: '梦幻八音盒',
+                tempo: 330,
+                osc: 'sine',
+                bassOsc: 'triangle',
+                env: { attack: 0.005, decay: 0.55, sustain: 0.05, release: 1.5 },
+                vol: -5,
+                bassVol: -16,
+                octaveShift: 1,
+                notes: [
+                    ['G4', 'C3'], ['G4', null], ['A4', null], ['G4', 'G3'], ['C5', 'C3'], ['B4', null], [null, null],
+                    ['G4', 'G3'], ['G4', null], ['A4', null], ['G4', 'D3'], ['D5', 'G3'], ['C5', null], [null, null],
+                    ['G4', 'C3'], ['G4', null], ['G5', null], ['E5', 'E3'], ['C5', 'C3'], ['B4', null], ['A4', 'F3'], [null, null],
+                    ['F5', 'F3'], ['F5', null], ['E5', 'C3'], ['C5', null], ['D5', 'G3'], ['C5', 'C3'], [null, null], [null, null]
+                ]
+            },
+            {
+                name: '温暖木琴版',
+                tempo: 245,
+                osc: 'square',
+                bassOsc: 'triangle',
+                env: { attack: 0.005, decay: 0.14, sustain: 0.02, release: 0.28 },
+                vol: -14,
+                bassVol: -15,
+                octaveShift: 0,
+                notes: [
+                    ['G4', 'C3'], ['G4', null], ['A4', 'C3'], ['G4', 'G3'], ['C5', 'C3'], ['B4', 'G3'], [null, null],
+                    ['G4', 'G3'], ['G4', null], ['A4', 'G3'], ['G4', 'D3'], ['D5', 'G3'], ['C5', 'C3'], [null, null],
+                    ['G4', 'C3'], ['G4', null], ['G5', 'C3'], ['E5', 'E3'], ['C5', 'C3'], ['B4', 'F3'], ['A4', 'F3'], [null, null],
+                    ['F5', 'F3'], ['F5', null], ['E5', 'C3'], ['C5', 'C3'], ['D5', 'G3'], ['C5', 'C3'], [null, null], [null, null]
+                ]
+            },
+            {
+                name: '星空竖琴版',
+                tempo: 360,
+                osc: 'sine',
+                bassOsc: 'sine',
+                env: { attack: 0.02, decay: 0.85, sustain: 0.08, release: 1.9 },
+                vol: -6,
+                bassVol: -14,
+                octaveShift: 1,
+                notes: [
+                    ['G4', 'C3'], ['G4', 'E3'], ['A4', 'G3'], ['G4', 'C4'], ['C5', 'C3'], ['B4', 'G3'], [null, 'B3'],
+                    ['G4', 'G3'], ['G4', 'B3'], ['A4', 'D4'], ['G4', 'G3'], ['D5', 'D3'], ['C5', 'C3'], [null, 'E3'],
+                    ['G4', 'C3'], ['G4', 'E3'], ['G5', 'G3'], ['E5', 'C4'], ['C5', 'E3'], ['B4', 'F3'], ['A4', 'A3'], [null, 'C4'],
+                    ['F5', 'F3'], ['F5', 'A3'], ['E5', 'C3'], ['C5', 'E3'], ['D5', 'G3'], ['C5', 'C3'], [null, null], [null, null]
+                ]
+            },
+            {
+                name: '派对电子版',
+                tempo: 210,
+                osc: 'sawtooth',
+                bassOsc: 'square',
+                env: { attack: 0.008, decay: 0.16, sustain: 0.1, release: 0.35 },
+                vol: -15,
+                bassVol: -18,
+                octaveShift: 0,
+                notes: [
+                    ['G4', 'C2'], ['G4', 'C3'], ['A4', 'C2'], ['G4', 'G2'], ['C5', 'C2'], ['B4', 'G2'], [null, 'G3'],
+                    ['G4', 'G2'], ['G4', 'D3'], ['A4', 'G2'], ['G4', 'D2'], ['D5', 'G2'], ['C5', 'C2'], [null, 'C3'],
+                    ['G4', 'C2'], ['G4', 'G2'], ['G5', 'C2'], ['E5', 'E2'], ['C5', 'C2'], ['B4', 'F2'], ['A4', 'F2'], [null, 'C3'],
+                    ['F5', 'F2'], ['F5', 'C3'], ['E5', 'C2'], ['C5', 'C3'], ['D5', 'G2'], ['C5', 'C2'], [null, null], [null, null]
+                ]
+            },
+            {
+                name: '爵士风琴版',
+                tempo: 295,
+                osc: 'triangle',
+                bassOsc: 'triangle',
+                env: { attack: 0.04, decay: 0.38, sustain: 0.32, release: 0.9 },
+                vol: -8,
+                bassVol: -12,
+                octaveShift: 0,
+                notes: [
+                    ['G4', 'C3'], ['G4', null], ['A4', 'E3'], ['G4', 'G3'], ['C5', 'A3'], ['B4', 'G3'], [null, 'F3'],
+                    ['G4', 'G3'], ['G4', null], ['A4', 'B3'], ['G4', 'D3'], ['D5', 'F3'], ['C5', 'C3'], [null, 'E3'],
+                    ['G4', 'C3'], ['G4', null], ['G5', 'E3'], ['E5', 'A3'], ['C5', 'G3'], ['B4', 'F3'], ['A4', 'D3'], [null, 'F3'],
+                    ['F5', 'F3'], ['F5', null], ['E5', 'E3'], ['C5', 'A3'], ['D5', 'G3'], ['C5', 'C3'], [null, null], [null, null]
+                ]
+            }
+        ];
+
+        function shiftNoteOctave(note, shift) {
+            if (!note || !shift) return note;
+            return note.replace(/(\d)$/, (m) => String(parseInt(m, 10) + shift));
+        }
 
         // 摄像头手势识别状态
         let handVelocityX = 0;
@@ -822,9 +917,10 @@
                         const camPos = camera.position;
                         let closestIdx = 0;
                         let minDist = Infinity;
+                        const worldPos = new THREE.Vector3();
                         for (let i = 0; i < surprisePhotos.length; i++) {
-                            surprisePhotos[i].getWorldPosition(_tmpFocusWorld);
-                            const d = _tmpFocusWorld.distanceToSquared(camPos);
+                            surprisePhotos[i].getWorldPosition(worldPos);
+                            const d = worldPos.distanceToSquared(camPos);
                             if (d < minDist) {
                                 minDist = d;
                                 closestIdx = i;
@@ -1368,15 +1464,13 @@
 
         function handleSurprisePhotoUpload(files) {
             if (!files || files.length === 0) return;
-            const list = Array.from(files).filter(f => f.type.startsWith('image/'));
-            if (list.length === 0) return;
-
             if (surprisePhotos.some(c => c.userData.isDefault)) {
                 surprisePhotos.forEach(c => disposePhotoCard(c));
                 surprisePhotos = [];
             }
-
             let loaded = 0;
+            const list = Array.from(files).filter(f => f.type.startsWith('image/'));
+            if (list.length === 0) return;
             list.forEach(file => {
                 const reader = new FileReader();
                 reader.onload = (e) => {
@@ -1507,11 +1601,6 @@
             fireworks.push({ mesh, vel, baseCol, life: 1.0 });
         }
 
-        function clearFireworkTimers() {
-            fireworkTimers.forEach(id => clearTimeout(id));
-            fireworkTimers = [];
-        }
-
         function launchFireworkShow() {
             const spots = [
                 [-190, 140, -120],
@@ -1533,17 +1622,18 @@
             morphState = 'cake';
             morphTimer = 0;
             focusedPhotoIdx = -1;
-            clearFireworkTimers();
 
+            // 清理未触发的烟花定时器
+            fireworkTimers.forEach(id => clearTimeout(id));
+            fireworkTimers = [];
+
+            // 重置视角
             rotY = 0;
             rotX = DEFAULT_ROT_X;
             camera.position.z = DEFAULT_CAM_Z;
             cakeGroup.rotation.set(DEFAULT_ROT_X, 0, 0);
 
-            if (bgStars) {
-                bgStars.visible = true;
-                bgStars.material.opacity = 0.72;
-            }
+            if (bgStars) bgStars.visible = true;
 
             if (giftSurpriseGroup) {
                 surprisePhotos.forEach((card) => {
@@ -1592,58 +1682,77 @@
         }
 
         /**
-         * 播放/暂停《欢快生日歌》
+         * 循环切换并播放不同风格的生日歌
          */
         async function toggleBirthdayMusic(forcePlay = false) {
             const label = document.getElementById('music-label');
             const btn = document.getElementById('btn-music');
 
-            if (isMusicPlaying && !forcePlay) {
+            clearInterval(musicTimer);
+
+            if (forcePlay) {
+                isMusicPlaying = true;
+            } else if (!isMusicPlaying) {
+                // 从静音恢复，从第一首开始
+                currentSongIdx = 0;
+                isMusicPlaying = true;
+            } else if (currentSongIdx < BIRTHDAY_SONGS.length - 1) {
+                // 切换到下一首风格
+                currentSongIdx++;
+                isMusicPlaying = true;
+            } else {
+                // 最后一首播完后进入静音
                 isMusicPlaying = false;
-                clearInterval(musicTimer);
-                if (label) label.textContent = '欢快生日歌';
+                if (label) label.textContent = '音乐 · 已静音';
                 if (btn) btn.style.borderColor = 'rgba(245, 222, 179, 0.25)';
                 return;
             }
 
-            clearInterval(musicTimer);
             try {
                 await Tone.start();
                 if (Tone.context && Tone.context.state !== 'running') {
+                    isMusicPlaying = false;
                     return;
                 }
             } catch (e) {
+                isMusicPlaying = false;
                 return;
             }
 
-            if (!musicSynth) {
-                musicSynth = new Tone.PolySynth(Tone.Synth, {
-                    oscillator: { type: HAPPY_BIRTHDAY_SONG.osc },
-                    envelope: { attack: 0.01, decay: 0.28, sustain: 0.12, release: 0.85 }
-                }).toDestination();
-                musicSynth.volume.value = -7;
-            }
+            const song = BIRTHDAY_SONGS[currentSongIdx];
 
-            if (!bassSynth) {
-                bassSynth = new Tone.Synth({
-                    oscillator: { type: 'sine' },
-                    envelope: { attack: 0.01, decay: 0.22, sustain: 0.05, release: 0.45 }
-                }).toDestination();
-                bassSynth.volume.value = -13;
-            }
+            if (musicSynth) { musicSynth.dispose(); musicSynth = null; }
+            if (bassSynth) { bassSynth.dispose(); bassSynth = null; }
+
+            musicSynth = new Tone.PolySynth(Tone.Synth, {
+                oscillator: { type: song.osc },
+                envelope: song.env
+            }).toDestination();
+            musicSynth.volume.value = song.vol;
+
+            bassSynth = new Tone.Synth({
+                oscillator: { type: song.bassOsc },
+                envelope: { attack: 0.01, decay: 0.22, sustain: 0.05, release: 0.45 }
+            }).toDestination();
+            bassSynth.volume.value = song.bassVol;
 
             let idx = 0;
-            isMusicPlaying = true;
-            if (label) label.textContent = '欢快生日歌 · 播放中';
+            if (label) label.textContent = `${song.name} · 播放中`;
             if (btn) btn.style.borderColor = 'rgba(253, 224, 71, 0.85)';
 
             musicTimer = setInterval(() => {
                 if (!isMusicPlaying) return;
-                const [melody, bass] = HAPPY_BIRTHDAY_SONG.notes[idx % HAPPY_BIRTHDAY_SONG.notes.length];
-                if (melody) musicSynth.triggerAttackRelease(melody, '8n');
+                const [melody, bass] = song.notes[idx];
+                if (melody) musicSynth.triggerAttackRelease(shiftNoteOctave(melody, song.octaveShift), '8n');
                 if (bass) bassSynth.triggerAttackRelease(bass, '8n');
                 idx++;
-            }, HAPPY_BIRTHDAY_SONG.tempo);
+
+                // 当前曲目播放完毕，自动轮播到下一首风格
+                if (idx >= song.notes.length) {
+                    currentSongIdx = (currentSongIdx + 1) % BIRTHDAY_SONGS.length;
+                    toggleBirthdayMusic(true);
+                }
+            }, song.tempo);
         }
 
         /**
