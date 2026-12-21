@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>星光粒子生日蛋糕 - Happy Birthday</title>
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -57,6 +57,10 @@
             background: radial-gradient(circle at 50% 45%, #16110b 0%, #090705 55%, #030201 100%);
             font-family: 'Noto Serif SC', serif;
             user-select: none;
+            -webkit-user-select: none;
+        }
+        #canvas-container {
+            touch-action: none; /* 防止移动端拖拽旋转时触发页面滚动 */
         }
         canvas {
             display: block;
@@ -117,6 +121,7 @@
         .glass-btn {
             background: rgba(20, 15, 10, 0.58);
             backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             border: 1px solid rgba(245, 222, 179, 0.25);
             transition: all 0.25s ease;
         }
@@ -125,11 +130,8 @@
             border-color: rgba(253, 224, 71, 0.7);
             box-shadow: 0 0 16px rgba(245, 222, 179, 0.28);
         }
-        .glass-btn.active {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.42), rgba(180, 83, 9, 0.52));
-            border-color: #fbbf24;
-            color: #fffbeb;
-            box-shadow: 0 0 18px rgba(245, 158, 11, 0.38);
+        .glass-btn:active {
+            transform: scale(0.96);
         }
         /* 摄像头手势预览卡片 */
         #camera-panel {
@@ -174,7 +176,7 @@
     <!-- 3D 渲染画布容器 -->
     <div id="canvas-container" class="w-full h-full absolute inset-0 z-0"></div>
 
-    <!-- 顶部正中央祝福语排版层（防重叠间距，去掉 to Lily / 年龄 / 落款） -->
+    <!-- 顶部正中央祝福语排版层 -->
     <div id="wishes-panel" class="absolute z-10 top-14 sm:top-6 left-1/2 text-center w-[90%] max-w-md px-4">
         <div class="font-script gold-title text-4xl sm:text-5xl md:text-6xl leading-none tracking-wide">
             Happy
@@ -186,31 +188,31 @@
             生日快乐 · 今天你是主角
         </div>
 
-        <!-- 逐字打字机中文祝福（支持任意行数） -->
+        <!-- 逐字打字机中文祝福 -->
         <div id="type-lines-container" class="space-y-1 text-xs sm:text-sm text-amber-50/90 leading-relaxed font-light min-h-[72px]"></div>
     </div>
 
-    <!-- 底部轻巧控制按钮（动手拆礼物与手势控制合并，去掉打开礼盒，仅保留欢快生日歌） -->
-    <div class="absolute bottom-5 left-0 right-0 z-20 flex justify-center gap-3 px-4 flex-wrap">
-        <button id="btn-replay" class="glass-btn px-4 py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
+    <!-- 底部轻巧控制按钮 -->
+    <div class="absolute bottom-5 left-0 right-0 z-20 flex justify-center gap-2 sm:gap-3 px-3 flex-wrap">
+        <button id="btn-replay" class="glass-btn px-3.5 sm:px-4 py-2 sm:py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
             <span>✨</span><span>重播星光蛋糕</span>
         </button>
-        <button id="btn-firework" class="glass-btn px-4 py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
+        <button id="btn-firework" class="glass-btn px-3.5 sm:px-4 py-2 sm:py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
             <span>🎆</span><span>放烟花</span>
         </button>
-        <button id="btn-gift" class="glass-btn px-4 py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
+        <button id="btn-gift" class="glass-btn px-3.5 sm:px-4 py-2 sm:py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
             <span>🎁</span><span id="gift-label">动手拆礼物</span>
         </button>
-        <label for="gift-photo-upload" class="glass-btn px-4 py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
+        <label for="gift-photo-upload" class="glass-btn px-3.5 sm:px-4 py-2 sm:py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
             <span>📸</span><span>上传照片</span>
         </label>
         <input id="gift-photo-upload" type="file" accept="image/*" multiple class="hidden">
-        <button id="btn-music" class="glass-btn px-4 py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
+        <button id="btn-music" class="glass-btn px-3.5 sm:px-4 py-2 sm:py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
             <span>🎵</span><span id="music-label">欢快生日歌</span>
         </button>
     </div>
 
-    <!-- 右上角顶部按钮区：仅保留自定义祝福 -->
+    <!-- 右上角顶部按钮区：自定义祝福 -->
     <div class="fixed top-4 right-4 z-30 flex items-center gap-2">
         <button id="btn-edit" class="glass-btn px-3.5 py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
             <span>💌</span><span>自定义祝福</span>
@@ -231,7 +233,7 @@
         </div>
     </div>
 
-    <!-- 自定义祝福弹窗（非 alert，精简只保留中文祝福，支持点击遮罩关闭） -->
+    <!-- 自定义祝福弹窗 -->
     <div id="edit-modal" class="hidden fixed inset-0 z-30 bg-black/70 backdrop-blur-sm items-center justify-center p-4">
         <div class="bg-[#14100c] border border-amber-200/30 rounded-2xl p-5 w-full max-w-sm shadow-2xl space-y-3">
             <h3 class="text-amber-100 font-semibold text-base">自定义生日祝福</h3>
@@ -256,7 +258,13 @@
         let glowTex, starTex;
         let clock = new THREE.Clock();
 
-        // 蛋糕粒子构建数据（每个粒子拥有 revealTime 按圆周顺序依次亮起）
+        // 预分配临时向量，避免在 animate 循环中频繁创建导致 GC 抖动
+        const _tmpCamFwd = new THREE.Vector3();
+        const _tmpFocusWorld = new THREE.Vector3();
+        const _tmpScaleVec = new THREE.Vector3();
+        const _tmpFocusScale = new THREE.Vector3(1.35, 1.35, 1.35);
+
+        // 蛋糕粒子构建数据
         let cakeMeta = [];
         let elapsedSeq = 0;
         let morphState = 'cake'; // 'cake' | 'toGift' | 'gift' | 'toCake' | 'openGift'
@@ -265,6 +273,7 @@
         let typingFinished = false;
         let typingTimer = null;
         let fireworks = [];
+        let fireworkTimers = [];
 
         // 打开礼盒后的照片墙与 3D 装饰配件
         let giftSurpriseGroup = null;
@@ -282,9 +291,10 @@
             ]
         };
 
-        // 视角拖拽交互
+        // 视角拖拽与双指缩放交互
         let isDragging = false;
         let prevMouse = { x: 0, y: 0 };
+        let prevPinchDist = null;
         let rotY = 0;
         let rotX = 0.24;
         const DEFAULT_CAM_Z = 620;
@@ -812,10 +822,9 @@
                         const camPos = camera.position;
                         let closestIdx = 0;
                         let minDist = Infinity;
-                        const worldPos = new THREE.Vector3();
                         for (let i = 0; i < surprisePhotos.length; i++) {
-                            surprisePhotos[i].getWorldPosition(worldPos);
-                            const d = worldPos.distanceToSquared(camPos);
+                            surprisePhotos[i].getWorldPosition(_tmpFocusWorld);
+                            const d = _tmpFocusWorld.distanceToSquared(camPos);
                             if (d < minDist) {
                                 minDist = d;
                                 closestIdx = i;
@@ -1359,13 +1368,15 @@
 
         function handleSurprisePhotoUpload(files) {
             if (!files || files.length === 0) return;
+            const list = Array.from(files).filter(f => f.type.startsWith('image/'));
+            if (list.length === 0) return;
+
             if (surprisePhotos.some(c => c.userData.isDefault)) {
                 surprisePhotos.forEach(c => disposePhotoCard(c));
                 surprisePhotos = [];
             }
+
             let loaded = 0;
-            const list = Array.from(files).filter(f => f.type.startsWith('image/'));
-            if (list.length === 0) return;
             list.forEach(file => {
                 const reader = new FileReader();
                 reader.onload = (e) => {
@@ -1399,7 +1410,7 @@
         }
 
         /**
-         * 启动顶部祝福语逐字打字机（支持动态任意行数）
+         * 启动顶部祝福语逐字打字机
          */
         function startTypewriter() {
             const panel = document.getElementById('wishes-panel');
@@ -1496,6 +1507,11 @@
             fireworks.push({ mesh, vel, baseCol, life: 1.0 });
         }
 
+        function clearFireworkTimers() {
+            fireworkTimers.forEach(id => clearTimeout(id));
+            fireworkTimers = [];
+        }
+
         function launchFireworkShow() {
             const spots = [
                 [-190, 140, -120],
@@ -1504,24 +1520,30 @@
                 [-110, 110, -100]
             ];
             spots.forEach((p, idx) => {
-                setTimeout(() => spawnFirework(p[0], p[1], p[2]), idx * 240);
+                const tid = setTimeout(() => spawnFirework(p[0], p[1], p[2]), idx * 240);
+                fireworkTimers.push(tid);
             });
         }
 
         /**
-         * 重播完整动画序列（重置视角、强制还原粒子坐标与颜色、关闭摄像头手势小窗）
+         * 重播完整动画序列
          */
         function replay() {
             elapsedSeq = 0;
             morphState = 'cake';
             morphTimer = 0;
             focusedPhotoIdx = -1;
+            clearFireworkTimers();
 
-            // 重置视角
             rotY = 0;
             rotX = DEFAULT_ROT_X;
             camera.position.z = DEFAULT_CAM_Z;
             cakeGroup.rotation.set(DEFAULT_ROT_X, 0, 0);
+
+            if (bgStars) {
+                bgStars.visible = true;
+                bgStars.material.opacity = 0.72;
+            }
 
             if (giftSurpriseGroup) {
                 surprisePhotos.forEach((card) => {
@@ -1570,7 +1592,7 @@
         }
 
         /**
-         * 播放/暂停《欢快生日歌》（带低音节奏伴奏）
+         * 播放/暂停《欢快生日歌》
          */
         async function toggleBirthdayMusic(forcePlay = false) {
             const label = document.getElementById('music-label');
@@ -1625,12 +1647,13 @@
         }
 
         /**
-         * 绑定所有交互事件
+         * 绑定所有交互事件（含移动端双指缩放）
          */
         function setupEvents() {
             const dom = renderer.domElement;
 
             dom.addEventListener('pointerdown', (e) => {
+                if (e.isPrimary === false) return;
                 isDragging = true;
                 dragMoved = false;
                 prevMouse = { x: e.clientX, y: e.clientY };
@@ -1638,7 +1661,7 @@
             });
 
             window.addEventListener('pointermove', (e) => {
-                if (!isDragging) return;
+                if (!isDragging || prevPinchDist !== null) return;
                 const dx = e.clientX - prevMouse.x;
                 const dy = e.clientY - prevMouse.y;
                 if (Math.hypot(dx, dy) > 5) dragMoved = true;
@@ -1663,6 +1686,33 @@
                 }
                 isDragging = false;
             });
+
+            // 移动端双指缩放支持
+            dom.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 2) {
+                    isDragging = false;
+                    prevPinchDist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                }
+            }, { passive: true });
+
+            dom.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 2 && prevPinchDist !== null) {
+                    const dist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    const delta = prevPinchDist - dist;
+                    camera.position.z = Math.max(280, Math.min(950, camera.position.z + delta * 1.4));
+                    prevPinchDist = dist;
+                }
+            }, { passive: true });
+
+            dom.addEventListener('touchend', () => {
+                prevPinchDist = null;
+            }, { passive: true });
 
             dom.addEventListener('wheel', (e) => {
                 e.preventDefault();
@@ -1728,7 +1778,7 @@
                 uploadInput.value = '';
             });
 
-            // 自定义祝福弹窗（打开时同步当前文案，点击背景遮罩可关闭）
+            // 自定义祝福弹窗
             const modal = document.getElementById('edit-modal');
             const inputLines = document.getElementById('input-lines');
             const closeModal = () => {
@@ -1761,24 +1811,28 @@
             const tNow = clock.getElapsedTime();
             elapsedSeq += dt;
 
-            // --- 阶段 1 (0.0s ~ 1.8s)：星尘向中心坍缩凝聚成光点 ---
-            const bPos = bgStars.geometry.attributes.position.array;
-            if (elapsedSeq < 1.1) {
-                const gather = Math.pow(elapsedSeq / 1.1, 1.35);
-                const pull = gather * 0.96;
-                for (let i = 0; i < introBgDirs.length; i++) {
-                    const d = introBgDirs[i];
-                    bPos[i * 3] = d.x * (1 - pull);
-                    bPos[i * 3 + 1] = (d.y - 10) * (1 - pull) + 10;
-                    bPos[i * 3 + 2] = d.z * (1 - pull);
+            // --- 阶段 1 (0.0s ~ 1.55s)：星尘坍缩淡出（淡出后不再每帧上传 GPU） ---
+            if (elapsedSeq < 1.55) {
+                const bPos = bgStars.geometry.attributes.position.array;
+                if (elapsedSeq < 1.1) {
+                    const gather = Math.pow(elapsedSeq / 1.1, 1.35);
+                    const pull = gather * 0.96;
+                    for (let i = 0; i < introBgDirs.length; i++) {
+                        const d = introBgDirs[i];
+                        bPos[i * 3] = d.x * (1 - pull);
+                        bPos[i * 3 + 1] = (d.y - 10) * (1 - pull) + 10;
+                        bPos[i * 3 + 2] = d.z * (1 - pull);
+                    }
+                    bgStars.material.opacity = 0.72;
+                    bgStars.geometry.attributes.position.needsUpdate = true;
+                } else {
+                    const fadeOut = Math.max(0, 1 - (elapsedSeq - 1.1) / 0.45);
+                    bgStars.material.opacity = fadeOut * 0.72;
                 }
-                bgStars.material.opacity = 0.72;
-            } else {
-                const fadeOut = Math.max(0, 1 - (elapsedSeq - 1.1) / 0.45);
-                bgStars.material.opacity = fadeOut * 0.72;
+                bgStars.rotation.y = tNow * 0.03;
+            } else if (bgStars.visible) {
+                bgStars.visible = false;
             }
-            bgStars.geometry.attributes.position.needsUpdate = true;
-            bgStars.rotation.y = tNow * 0.03;
 
             if (ambientStars) {
                 ambientStars.rotation.y = tNow * 0.055;
@@ -1806,76 +1860,78 @@
             }
 
             // --- 计算“绘制光点”的连续平滑轨迹 ---
-            const getGuidePos = (t) => {
-                if (t < 1.4) return { x: 0, y: 10, z: 0 };
-                if (t < 1.8) {
-                    const p = (t - 1.4) / 0.4;
-                    const e = p * p * (3 - 2 * p);
-                    return { x: 122 * e, y: 10 + (-58 - 10) * e, z: 0 };
-                }
-                if (t < 3.0) {
-                    const a = ((t - 1.8) / 1.2) * Math.PI * 2;
-                    return { x: Math.cos(a) * 122, y: -58, z: Math.sin(a) * 122 };
-                }
-                if (t < 4.6) {
-                    const a = ((t - 3.0) / 1.6) * Math.PI * 2;
-                    return { x: Math.cos(a) * 98, y: -4, z: Math.sin(a) * 98 };
-                }
-                if (t < 6.0) {
-                    const a = ((t - 4.6) / 1.4) * Math.PI * 2;
-                    return { x: Math.cos(a) * 70, y: 42, z: Math.sin(a) * 70 };
-                }
-                if (t < 7.2) {
-                    const a = ((t - 6.0) / 1.2) * Math.PI * 2;
-                    return { x: Math.cos(a) * 44, y: 76, z: Math.sin(a) * 44 };
-                }
-                return { x: 0, y: 105, z: 0 };
-            };
-
-            const gp = getGuidePos(elapsedSeq);
-            if (elapsedSeq < 0.85) {
-                introCoreSprite.material.opacity = 0;
-                introCoreSprite.scale.set(1, 1, 1);
-                introCoreSprite.position.set(0, 10, 0);
-                introTrailHistory = [];
-                introTrailSprites.forEach(sp => { sp.material.opacity = 0; });
-            } else if (elapsedSeq < 1.4) {
-                const formP = (elapsedSeq - 0.85) / 0.55;
-                const easeForm = formP * formP * (3 - 2 * formP);
-                introCoreSprite.material.opacity = easeForm * 1.0;
-                const cs = 10 + easeForm * 46 + Math.sin(tNow * 6) * 4 * easeForm;
-                introCoreSprite.scale.set(cs, cs, 1);
-                introCoreSprite.position.set(0, 10, 0);
-                introTrailSprites.forEach(sp => { sp.material.opacity = 0; });
-            } else if (elapsedSeq < 7.2) {
-                const headOpacity = Math.max(0.45, 1.0 * (1 - Math.max(0, (elapsedSeq - 6.9) / 0.3)));
-                introCoreSprite.material.opacity = headOpacity;
-                introCoreSprite.scale.set(32, 32, 1);
-                introCoreSprite.position.set(gp.x, gp.y, gp.z);
-
-                introTrailHistory.unshift({ x: gp.x, y: gp.y, z: gp.z });
-                const maxHistory = introTrailSprites.length * 2 + 1;
-                if (introTrailHistory.length > maxHistory) {
-                    introTrailHistory.length = maxHistory;
-                }
-                for (let i = 0; i < introTrailSprites.length; i++) {
-                    const hIdx = Math.min(introTrailHistory.length - 1, (i + 1) * 2);
-                    const pt = introTrailHistory[hIdx];
-                    const sp = introTrailSprites[i];
-                    if (pt) {
-                        const frac = 1 - i / introTrailSprites.length;
-                        sp.position.set(pt.x, pt.y, pt.z);
-                        const sz = 26 * Math.pow(frac, 1.15);
-                        sp.scale.set(sz, sz, 1);
-                        sp.material.opacity = headOpacity * 0.78 * Math.pow(frac, 1.35);
+            if (elapsedSeq < 8.5) {
+                const getGuidePos = (t) => {
+                    if (t < 1.4) return { x: 0, y: 10, z: 0 };
+                    if (t < 1.8) {
+                        const p = (t - 1.4) / 0.4;
+                        const e = p * p * (3 - 2 * p);
+                        return { x: 122 * e, y: 10 + (-58 - 10) * e, z: 0 };
                     }
+                    if (t < 3.0) {
+                        const a = ((t - 1.8) / 1.2) * Math.PI * 2;
+                        return { x: Math.cos(a) * 122, y: -58, z: Math.sin(a) * 122 };
+                    }
+                    if (t < 4.6) {
+                        const a = ((t - 3.0) / 1.6) * Math.PI * 2;
+                        return { x: Math.cos(a) * 98, y: -4, z: Math.sin(a) * 98 };
+                    }
+                    if (t < 6.0) {
+                        const a = ((t - 4.6) / 1.4) * Math.PI * 2;
+                        return { x: Math.cos(a) * 70, y: 42, z: Math.sin(a) * 70 };
+                    }
+                    if (t < 7.2) {
+                        const a = ((t - 6.0) / 1.2) * Math.PI * 2;
+                        return { x: Math.cos(a) * 44, y: 76, z: Math.sin(a) * 44 };
+                    }
+                    return { x: 0, y: 105, z: 0 };
+                };
+
+                const gp = getGuidePos(elapsedSeq);
+                if (elapsedSeq < 0.85) {
+                    introCoreSprite.material.opacity = 0;
+                    introCoreSprite.scale.set(1, 1, 1);
+                    introCoreSprite.position.set(0, 10, 0);
+                    introTrailHistory = [];
+                    introTrailSprites.forEach(sp => { sp.material.opacity = 0; });
+                } else if (elapsedSeq < 1.4) {
+                    const formP = (elapsedSeq - 0.85) / 0.55;
+                    const easeForm = formP * formP * (3 - 2 * formP);
+                    introCoreSprite.material.opacity = easeForm * 1.0;
+                    const cs = 10 + easeForm * 46 + Math.sin(tNow * 6) * 4 * easeForm;
+                    introCoreSprite.scale.set(cs, cs, 1);
+                    introCoreSprite.position.set(0, 10, 0);
+                    introTrailSprites.forEach(sp => { sp.material.opacity = 0; });
+                } else if (elapsedSeq < 7.2) {
+                    const headOpacity = Math.max(0.45, 1.0 * (1 - Math.max(0, (elapsedSeq - 6.9) / 0.3)));
+                    introCoreSprite.material.opacity = headOpacity;
+                    introCoreSprite.scale.set(32, 32, 1);
+                    introCoreSprite.position.set(gp.x, gp.y, gp.z);
+
+                    introTrailHistory.unshift({ x: gp.x, y: gp.y, z: gp.z });
+                    const maxHistory = introTrailSprites.length * 2 + 1;
+                    if (introTrailHistory.length > maxHistory) {
+                        introTrailHistory.length = maxHistory;
+                    }
+                    for (let i = 0; i < introTrailSprites.length; i++) {
+                        const hIdx = Math.min(introTrailHistory.length - 1, (i + 1) * 2);
+                        const pt = introTrailHistory[hIdx];
+                        const sp = introTrailSprites[i];
+                        if (pt) {
+                            const frac = 1 - i / introTrailSprites.length;
+                            sp.position.set(pt.x, pt.y, pt.z);
+                            const sz = 26 * Math.pow(frac, 1.15);
+                            sp.scale.set(sz, sz, 1);
+                            sp.material.opacity = headOpacity * 0.78 * Math.pow(frac, 1.35);
+                        }
+                    }
+                } else {
+                    introCoreSprite.material.opacity *= 0.85;
+                    introTrailSprites.forEach(sp => { sp.material.opacity *= 0.82; });
                 }
-            } else {
-                introCoreSprite.material.opacity *= 0.85;
-                introTrailSprites.forEach(sp => { sp.material.opacity *= 0.82; });
             }
 
-            // --- 阶段 2 (1.8s ~ 7.6s)：蛋糕粒子逐层显现与礼盒变形 ---
+            // --- 阶段 2：蛋糕粒子逐层显现与礼盒变形 ---
             const brightnessFactor = elapsedSeq < 8.6
                 ? 2.0
                 : Math.max(1.0, 2.0 - (elapsedSeq - 8.6) / 1.2);
@@ -1918,7 +1974,7 @@
                         morphState = toGift ? 'gift' : 'cake';
                     }
                 }
-            } else if (morphState === 'openGift') {
+            } else if (morphState === 'openGift' && morphTimer < 1.0) {
                 morphTimer += dt;
                 updatePos = true;
                 const spreadEase = Math.min(1, morphTimer / 0.9);
@@ -1964,28 +2020,30 @@
                 candlePoints.material.opacity = Math.min(1, (elapsedSeq - 7.1) / 0.8) * hideForGift;
                 flamePoints.material.opacity = Math.min(1, (elapsedSeq - 7.4) / 0.5) * hideForGift;
 
-                const fPos = flamePoints.geometry.attributes.position.array;
-                const fCol = flamePoints.geometry.attributes.color.array;
-                const flamePulse = 0.82 + 0.28 * Math.sin(tNow * 9.5) + 0.12 * Math.sin(tNow * 19.0);
-                const heightPulse = 1.0 + 0.14 * Math.sin(tNow * 7.2);
-                for (let i = 0; i < flameMeta.length; i++) {
-                    const fm = flameMeta[i];
-                    const h = fm.h;
-                    const profile = Math.pow(h, 0.45) * Math.pow(1 - h, 1.35) * 2.25;
-                    const r = 4.6 * profile * fm.rFactor;
-                    const sway = Math.sin(tNow * fm.speed + fm.phase) * h * 2.8;
-                    const flickerY = Math.cos(tNow * 6.5 + fm.phase) * h * 1.4;
-                    fPos[i * 3] = fm.baseX + Math.cos(fm.angle) * r + sway;
-                    fPos[i * 3 + 1] = fm.baseY + h * 18 * heightPulse + flickerY;
-                    fPos[i * 3 + 2] = Math.sin(fm.angle) * r + sway * 0.4;
+                if (hideForGift > 0) {
+                    const fPos = flamePoints.geometry.attributes.position.array;
+                    const fCol = flamePoints.geometry.attributes.color.array;
+                    const flamePulse = 0.82 + 0.28 * Math.sin(tNow * 9.5) + 0.12 * Math.sin(tNow * 19.0);
+                    const heightPulse = 1.0 + 0.14 * Math.sin(tNow * 7.2);
+                    for (let i = 0; i < flameMeta.length; i++) {
+                        const fm = flameMeta[i];
+                        const h = fm.h;
+                        const profile = Math.pow(h, 0.45) * Math.pow(1 - h, 1.35) * 2.25;
+                        const r = 4.6 * profile * fm.rFactor;
+                        const sway = Math.sin(tNow * fm.speed + fm.phase) * h * 2.8;
+                        const flickerY = Math.cos(tNow * 6.5 + fm.phase) * h * 1.4;
+                        fPos[i * 3] = fm.baseX + Math.cos(fm.angle) * r + sway;
+                        fPos[i * 3 + 1] = fm.baseY + h * 18 * heightPulse + flickerY;
+                        fPos[i * 3 + 2] = Math.sin(fm.angle) * r + sway * 0.4;
 
-                    const core = 1 - fm.rFactor;
-                    fCol[i * 3] = (2.6 + core * 1.4) * flamePulse;
-                    fCol[i * 3 + 1] = (1.35 + core * 1.9 - h * 0.5) * flamePulse;
-                    fCol[i * 3 + 2] = (0.35 + core * 1.8 - h * 0.3) * flamePulse;
+                        const core = 1 - fm.rFactor;
+                        fCol[i * 3] = (2.6 + core * 1.4) * flamePulse;
+                        fCol[i * 3 + 1] = (1.35 + core * 1.9 - h * 0.5) * flamePulse;
+                        fCol[i * 3 + 2] = (0.35 + core * 1.8 - h * 0.3) * flamePulse;
+                    }
+                    flamePoints.geometry.attributes.position.needsUpdate = true;
+                    flamePoints.geometry.attributes.color.needsUpdate = true;
                 }
-                flamePoints.geometry.attributes.position.needsUpdate = true;
-                flamePoints.geometry.attributes.color.needsUpdate = true;
             }
 
             if (elapsedSeq > 1.8 && !isDragging) {
@@ -2010,18 +2068,20 @@
                     }
                 });
 
-                const camFwd = new THREE.Vector3();
-                camera.getWorldDirection(camFwd);
-                const focusWorld = new THREE.Vector3().copy(camera.position).addScaledVector(camFwd, 210);
+                camera.getWorldDirection(_tmpCamFwd);
+                _tmpFocusWorld.copy(camera.position).addScaledVector(_tmpCamFwd, 210);
+
+                const nonFocusScale = focusedPhotoIdx >= 0 ? 0.68 : 1.0;
+                _tmpScaleVec.set(nonFocusScale, nonFocusScale, nonFocusScale);
 
                 surprisePhotos.forEach((card, idx) => {
                     if (idx === focusedPhotoIdx) {
                         if (card.parent !== scene) {
                             scene.attach(card);
                         }
-                        card.position.copy(focusWorld);
-                        card.quaternion.copy(camera.quaternion);
-                        card.scale.set(1.35, 1.35, 1.35);
+                        card.position.lerp(_tmpFocusWorld, Math.min(1, dt * 7.5));
+                        card.quaternion.slerp(camera.quaternion, Math.min(1, dt * 7.5));
+                        card.scale.lerp(_tmpFocusScale, Math.min(1, dt * 7.5));
                     } else {
                         if (card.parent !== giftSurpriseGroup) {
                             giftSurpriseGroup.attach(card);
@@ -2029,8 +2089,7 @@
                         card.position.lerp(card.userData.scatterPos, lerpF);
                         card.position.y += Math.sin(tNow * 1.6 + card.userData.phase) * 0.1;
                         card.quaternion.slerp(card.userData.scatterQuat, lerpF);
-                        const s = focusedPhotoIdx >= 0 ? 0.68 : 1.0;
-                        card.scale.lerp(new THREE.Vector3(s, s, s), lerpF);
+                        card.scale.lerp(_tmpScaleVec, lerpF);
                     }
                 });
             } else {
