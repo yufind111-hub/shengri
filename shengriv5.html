@@ -339,8 +339,8 @@
         <button id="btn-replay" class="glass-btn px-3.5 py-2 sm:px-4 sm:py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
             <span>✨</span><span>重播星光蛋糕</span>
         </button>
-        <button id="btn-firework" class="glass-btn px-3.5 py-2 sm:px-4 sm:py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
-            <span>🎆</span><span>放烟花</span>
+        <button id="btn-cycle" class="glass-btn px-3.5 py-2 sm:px-4 sm:py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
+            <span id="cycle-icon">🎁</span><span id="cycle-label">变成礼物</span>
         </button>
         <button id="btn-edit" class="glass-btn px-3.5 py-2 sm:px-4 sm:py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
             <span>💌</span><span>自定义祝福</span>
@@ -1675,7 +1675,27 @@
                 if (p.parent !== giftSurpriseGroup) giftSurpriseGroup.attach(p);
                 p.position.set(0, 10, 0);
             });
+            updateCycleGiftBtn();
             launchFireworkShow();
+        }
+
+        /**
+         * 同步更新底部循环按钮的图标与文字
+         */
+        function updateCycleGiftBtn() {
+            const icon = document.getElementById('cycle-gift-icon');
+            const label = document.getElementById('cycle-gift-label');
+            if (!icon || !label) return;
+            if (morphState === 'cake' || morphState === 'toCake') {
+                icon.textContent = '🎁';
+                label.textContent = '变成礼物';
+            } else if (morphState === 'gift' || morphState === 'toGift') {
+                icon.textContent = '✨';
+                label.textContent = '打开礼物';
+            } else {
+                icon.textContent = '🎂';
+                label.textContent = '变成蛋糕';
+            }
         }
 
         /**
@@ -1789,6 +1809,22 @@
             });
         }
 
+        function updateCycleBtnLabel() {
+            const label = document.getElementById('cycle-label');
+            const icon = document.getElementById('cycle-icon');
+            if (!label || !icon) return;
+            if (morphState === 'openGift') {
+                icon.textContent = '🎂';
+                label.textContent = '变成蛋糕';
+            } else if (morphState === 'gift' || morphState === 'toGift') {
+                icon.textContent = '🎉';
+                label.textContent = '打开礼物';
+            } else {
+                icon.textContent = '🎁';
+                label.textContent = '变成礼物';
+            }
+        }
+
         /**
          * 重播完整动画序列
          */
@@ -1825,6 +1861,7 @@
 
             const giftLabel = document.getElementById('gift-label');
             if (giftLabel) giftLabel.innerHTML = '点击此处，<br>动手拆礼物';
+            updateCycleBtnLabel();
 
             typingStarted = false;
             typingFinished = false;
@@ -2052,8 +2089,31 @@
 
             // 底部按钮事件绑定
             document.getElementById('btn-replay').addEventListener('click', replay);
-            document.getElementById('btn-firework').addEventListener('click', launchFireworkShow);
             document.getElementById('btn-music').addEventListener('click', () => toggleBirthdayMusic(false));
+
+            // 底部循环切换按钮：变成礼物 -> 打开礼物 -> 变成蛋糕
+            const btnCycle = document.getElementById('btn-cycle');
+            if (btnCycle) {
+                btnCycle.addEventListener('click', () => {
+                    if (elapsedSeq < 7.5) elapsedSeq = 7.5;
+                    const giftLabel = document.getElementById('gift-label');
+                    if (morphState === 'cake' || morphState === 'toCake') {
+                        morphState = 'toGift';
+                        morphTimer = 0;
+                        if (giftLabel) giftLabel.innerHTML = '点击此处，<br>变回蛋糕';
+                    } else if (morphState === 'gift' || morphState === 'toGift') {
+                        openGiftSurprise();
+                        if (giftLabel) giftLabel.innerHTML = '点击此处，<br>变回蛋糕';
+                    } else {
+                        if (giftSurpriseGroup) giftSurpriseGroup.visible = false;
+                        focusedPhotoIdx = -1;
+                        morphState = 'toCake';
+                        morphTimer = 0;
+                        if (giftLabel) giftLabel.innerHTML = '点击此处，<br>动手拆礼物';
+                    }
+                    updateCycleBtnLabel();
+                });
+            }
 
             // 动手拆礼物（变礼盒 + 自动开启/关闭摄像头手势控制）
             const btnGift = document.getElementById('btn-gift');
@@ -2424,6 +2484,9 @@
                     }
                 });
             } else {
+                if (bloomPass && Math.abs(bloomPass.strength - 0.95) > 0.005) {
+                    bloomPass.strength += (0.95 - bloomPass.strength) * Math.min(1, dt * 6);
+                }
                 surprisePhotos.forEach((card) => {
                     if (giftSurpriseGroup && card.parent !== giftSurpriseGroup) {
                         giftSurpriseGroup.attach(card);
@@ -2431,11 +2494,20 @@
                 });
             }
 
+            // 方案一：放大查看照片时平滑降低泛光强度，防止纯白相框与照片过曝；放回后平滑恢复
+            if (bloomPass) {
+                const targetBloom = focusedPhotoIdx >= 0 ? 0.12 : 0.95;
+                bloomPass.strength += (targetBloom - bloomPass.strength) * Math.min(1, dt * 6.0);
+            }
+
             const wishesEl = document.getElementById('wishes-panel');
             if (wishesEl && typingStarted) {
                 const shouldHideWishes = (morphState === 'openGift' || focusedPhotoIdx >= 0);
                 wishesEl.classList.toggle('visible', !shouldHideWishes);
             }
+
+            // 实时同步底部循环按钮文案（兼容手势与右上角按钮触发的状态变化）
+            updateCycleGiftBtn();
 
             if (elapsedSeq > 8.2 && !typingStarted) {
                 typingStarted = true;
