@@ -133,6 +133,147 @@
         .glass-btn:active {
             transform: scale(0.96);
         }
+        /* 右上角正方形立体礼盒按钮 - 01 号礼盒：经典皇家红金 */
+        .gift-box-01 {
+            position: relative;
+            width: 112px;
+            min-height: 112px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            background: transparent;
+            border: none;
+            padding: 2px;
+            filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.55));
+            transition: transform 0.3s ease, filter 0.3s ease;
+        }
+        .gift-box-01:hover {
+            transform: translateY(-4px) scale(1.06);
+            filter: drop-shadow(0 20px 26px rgba(245, 158, 11, 0.45));
+        }
+        .gift-box-01:active {
+            transform: scale(0.95);
+        }
+        /* 纯 CSS 3D 质感红金立体礼盒 */
+        .css-gift {
+            position: relative;
+            width: 68px;
+            height: 72px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            pointer-events: none;
+        }
+        /* 顶部立体金蝴蝶结 */
+        .css-gift-bow {
+            position: absolute;
+            top: 2px;
+            width: 48px;
+            height: 22px;
+            z-index: 4;
+        }
+        .css-gift-bow::before,
+        .css-gift-bow::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            width: 24px;
+            height: 18px;
+            background: radial-gradient(circle at 35% 30%, #fef08a 0%, #f5c06b 45%, #b45309 100%);
+            border: 1px solid rgba(146, 64, 14, 0.45);
+            box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), 0 3px 6px rgba(0, 0, 0, 0.3);
+        }
+        .css-gift-bow::before {
+            left: 1px;
+            border-radius: 55% 45% 20% 55% / 60% 60% 25% 50%;
+            transform: rotate(-18deg);
+        }
+        .css-gift-bow::after {
+            right: 1px;
+            border-radius: 45% 55% 55% 20% / 60% 60% 50% 25%;
+            transform: rotate(18deg);
+        }
+        .css-gift-knot {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 12px;
+            border-radius: 4px;
+            background: linear-gradient(135deg, #fef08a 0%, #eab308 55%, #b45309 100%);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+            z-index: 5;
+        }
+        /* 盒盖（带微凸高光与底部投影） */
+        .css-gift-lid {
+            position: relative;
+            width: 64px;
+            height: 18px;
+            border-radius: 6px;
+            background: linear-gradient(180deg, #f87171 0%, #dc2626 55%, #991b1b 100%);
+            box-shadow:
+                inset 0 2px 3px rgba(255, 255, 255, 0.35),
+                inset 0 -2px 4px rgba(69, 10, 10, 0.45),
+                0 4px 8px rgba(0, 0, 0, 0.45);
+            z-index: 3;
+            overflow: hidden;
+        }
+        /* 盒盖上的纵向金丝带 */
+        .css-gift-lid::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 13px;
+            background: linear-gradient(90deg, #b45309 0%, #fef08a 38%, #f59e0b 75%, #92400e 100%);
+            box-shadow: 0 0 4px rgba(0, 0, 0, 0.25);
+        }
+        /* 盒身（带圆角与立体渐变） */
+        .css-gift-body {
+            position: relative;
+            width: 56px;
+            height: 36px;
+            margin-top: -2px;
+            border-radius: 0 0 10px 10px;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 42%, #991b1b 100%);
+            box-shadow:
+                inset 2px 0 6px rgba(255, 255, 255, 0.18),
+                inset -3px -4px 8px rgba(69, 10, 10, 0.5),
+                inset 0 5px 6px rgba(69, 10, 10, 0.45),
+                0 8px 16px rgba(0, 0, 0, 0.5);
+            z-index: 2;
+            overflow: hidden;
+        }
+        /* 盒身纵向金丝带 */
+        .css-gift-body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 13px;
+            background: linear-gradient(90deg, #b45309 0%, #fef08a 38%, #f59e0b 75%, #92400e 100%);
+        }
+        /* 盒身横向金丝带 */
+        .css-gift-body::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 46%;
+            transform: translateY(-50%);
+            height: 11px;
+            background: linear-gradient(180deg, #fef08a 0%, #f5c06b 45%, #b45309 100%);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28);
+            opacity: 0.92;
+        }
         /* 摄像头手势预览卡片 */
         #camera-panel {
             position: fixed;
@@ -193,29 +334,37 @@
     </div>
 
     <!-- 底部轻巧控制按钮 -->
-    <div class="absolute bottom-5 left-0 right-0 z-20 flex justify-center gap-2 sm:gap-3 px-3 flex-wrap">
-        <button id="btn-replay" class="glass-btn px-3.5 sm:px-4 py-2 sm:py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
+    <div class="absolute bottom-5 left-0 right-0 z-20 flex justify-center gap-2.5 sm:gap-3 px-4 flex-wrap">
+        <button id="btn-replay" class="glass-btn px-3.5 py-2 sm:px-4 sm:py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
             <span>✨</span><span>重播星光蛋糕</span>
         </button>
-        <button id="btn-firework" class="glass-btn px-3.5 sm:px-4 py-2 sm:py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
+        <button id="btn-firework" class="glass-btn px-3.5 py-2 sm:px-4 sm:py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
             <span>🎆</span><span>放烟花</span>
         </button>
-        <button id="btn-gift" class="glass-btn px-3.5 sm:px-4 py-2 sm:py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
-            <span>🎁</span><span id="gift-label">动手拆礼物</span>
+        <button id="btn-edit" class="glass-btn px-3.5 py-2 sm:px-4 sm:py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
+            <span>💌</span><span>自定义祝福</span>
         </button>
-        <label for="gift-photo-upload" class="glass-btn px-3.5 sm:px-4 py-2 sm:py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
+        <label for="gift-photo-upload" class="glass-btn px-3.5 py-2 sm:px-4 sm:py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
             <span>📸</span><span>上传照片</span>
         </label>
         <input id="gift-photo-upload" type="file" accept="image/*" multiple class="hidden">
-        <button id="btn-music" class="glass-btn px-3.5 sm:px-4 py-2 sm:py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
+        <button id="btn-music" class="glass-btn px-3.5 py-2 sm:px-4 sm:py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
             <span>🎵</span><span id="music-label">欢快生日歌</span>
         </button>
     </div>
 
-    <!-- 右上角顶部按钮区：自定义祝福 -->
-    <div class="fixed top-4 right-4 z-30 flex items-center gap-2">
-        <button id="btn-edit" class="glass-btn px-3.5 py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
-            <span>💌</span><span>自定义祝福</span>
+    <!-- 右上角顶部按钮区：01 号礼盒 - 经典皇家红金 -->
+    <div class="fixed top-4 right-4 z-30 flex items-center">
+        <button id="btn-gift" class="gift-box-01" aria-label="点击此处，动手拆礼物">
+            <div class="css-gift" aria-hidden="true">
+                <div class="css-gift-bow"></div>
+                <div class="css-gift-knot"></div>
+                <div class="css-gift-lid"></div>
+                <div class="css-gift-body"></div>
+            </div>
+            <span id="gift-label" class="mt-1.5 text-xs sm:text-[13px] leading-[1.35] font-semibold text-amber-100 text-center bg-black/60 backdrop-blur-sm px-2.5 py-1 rounded-full border border-amber-300/45 shadow-md whitespace-nowrap">
+                点击此处，<br>动手拆礼物
+            </span>
         </button>
     </div>
 
@@ -305,6 +454,7 @@
         let musicTimer = null;
         let musicSynth = null;
         let bassSynth = null;
+        let masterLimiter = null; // 总输出限幅器，防止手机外放削波产生电杂音
         let currentSongIdx = 0;
 
         // 3 种不同音色与节奏风格的生日歌配置
@@ -817,7 +967,8 @@
 
             startFrameLoop() {
                 let lastDetectTime = 0;
-                const detectIntervalMs = 85;
+                // 优化：适当降低移动端 AI 手势检测频率（150ms ≈ 6.6fps），大幅减少对音频和 3D 渲染线程的抢占
+                const detectIntervalMs = 150;
                 const processVideo = async (now) => {
                     if (!cameraActive) return;
                     if (
@@ -1649,7 +1800,7 @@
             if (camPanel) camPanel.classList.add('hidden');
 
             const giftLabel = document.getElementById('gift-label');
-            if (giftLabel) giftLabel.textContent = '动手拆礼物';
+            if (giftLabel) giftLabel.innerHTML = '点击此处，<br>动手拆礼物';
 
             typingStarted = false;
             typingFinished = false;
@@ -1714,6 +1865,13 @@
                     isMusicPlaying = false;
                     return;
                 }
+                // 增加预缓冲时间，防止主线程运行手势识别时音频卡顿/爆音
+                if (Tone.context) {
+                    Tone.context.lookAhead = 0.12;
+                }
+                if (!masterLimiter) {
+                    masterLimiter = new Tone.Limiter(-2).toDestination();
+                }
             } catch (e) {
                 isMusicPlaying = false;
                 return;
@@ -1721,19 +1879,22 @@
 
             const song = BIRTHDAY_SONGS[currentSongIdx];
 
-            if (musicSynth) { musicSynth.dispose(); musicSynth = null; }
-            if (bassSynth) { bassSynth.dispose(); bassSynth = null; }
+            // 延迟释放旧合成器，避免正在发声的波形被强行截断产生“咔哒”杂音
+            const oldMusicSynth = musicSynth;
+            const oldBassSynth = bassSynth;
+            if (oldMusicSynth) setTimeout(() => { try { oldMusicSynth.dispose(); } catch (e) {} }, 600);
+            if (oldBassSynth) setTimeout(() => { try { oldBassSynth.dispose(); } catch (e) {} }, 600);
 
             musicSynth = new Tone.PolySynth(Tone.Synth, {
                 oscillator: { type: song.osc },
                 envelope: song.env
-            }).toDestination();
+            }).connect(masterLimiter);
             musicSynth.volume.value = song.vol;
 
             bassSynth = new Tone.Synth({
                 oscillator: { type: song.bassOsc },
                 envelope: { attack: 0.01, decay: 0.22, sustain: 0.05, release: 0.45 }
-            }).toDestination();
+            }).connect(masterLimiter);
             bassSynth.volume.value = song.bassVol;
 
             let idx = 0;
@@ -1849,7 +2010,7 @@
                     focusedPhotoIdx = -1;
                     morphState = 'toGift';
                     morphTimer = 0;
-                    label.textContent = '变回蛋糕';
+                    label.innerHTML = '点击此处，<br>变回蛋糕';
                     if (!cameraActive) {
                         if (!gestureCtrl) gestureCtrl = new HandGestureController();
                         cameraPanel.classList.remove('hidden');
@@ -1861,7 +2022,7 @@
                 } else if (morphState === 'cake' || morphState === 'toCake') {
                     morphState = 'toGift';
                     morphTimer = 0;
-                    label.textContent = '变回蛋糕';
+                    label.innerHTML = '点击此处，<br>变回蛋糕';
                     if (!cameraActive) {
                         if (!gestureCtrl) gestureCtrl = new HandGestureController();
                         cameraPanel.classList.remove('hidden');
@@ -1873,7 +2034,7 @@
                 } else {
                     morphState = 'toCake';
                     morphTimer = 0;
-                    label.textContent = '动手拆礼物';
+                    label.innerHTML = '点击此处，<br>动手拆礼物';
                     if (cameraActive && gestureCtrl) {
                         gestureCtrl.stop();
                     }
