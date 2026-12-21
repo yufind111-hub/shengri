@@ -282,7 +282,7 @@
             z-index: 30;
             border-radius: 10px;
             padding: 5px;
-            width: 156px;
+            width: 175px;
             background: rgba(18, 12, 16, 0.92);
             border: 1px solid rgba(251, 191, 36, 0.3);
             backdrop-filter: blur(14px);
@@ -1068,10 +1068,9 @@
                         const camPos = camera.position;
                         let closestIdx = 0;
                         let minDist = Infinity;
-                        const worldPos = new THREE.Vector3();
                         for (let i = 0; i < surprisePhotos.length; i++) {
-                            surprisePhotos[i].getWorldPosition(worldPos);
-                            const d = worldPos.distanceToSquared(camPos);
+                            surprisePhotos[i].getWorldPosition(_tmpFocusWorld);
+                            const d = _tmpFocusWorld.distanceToSquared(camPos);
                             if (d < minDist) {
                                 minDist = d;
                                 closestIdx = i;
@@ -1088,12 +1087,12 @@
                         morphState = 'toGift';
                         morphTimer = 0.0;
                         const giftLabel = document.getElementById('gift-label');
-                        if (giftLabel) giftLabel.textContent = '变回蛋糕';
+                        if (giftLabel) giftLabel.innerHTML = '点击此处，<br>变回蛋糕';
                     } else if (morphState !== 'gift' && morphState !== 'toGift') {
                         morphState = 'toGift';
                         morphTimer = 0;
                         const giftLabel = document.getElementById('gift-label');
-                        if (giftLabel) giftLabel.textContent = '变回蛋糕';
+                        if (giftLabel) giftLabel.innerHTML = '点击此处，<br>变回蛋糕';
                     }
                     this.lastGestureTime = now;
                 } else if (detected === 'OPEN') {
