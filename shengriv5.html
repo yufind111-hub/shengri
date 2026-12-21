@@ -2496,7 +2496,7 @@
 
             // 方案一：放大查看照片时平滑降低泛光强度，防止纯白相框与照片过曝；放回后平滑恢复
             if (bloomPass) {
-                const targetBloom = focusedPhotoIdx >= 0 ? 0.12 : 0.95;
+                const targetBloom = focusedPhotoIdx >= 0 ? 0.30 : 0.95;
                 bloomPass.strength += (targetBloom - bloomPass.strength) * Math.min(1, dt * 6.0);
             }
 
