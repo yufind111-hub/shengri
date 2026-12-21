@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#100d1d" />
+    <title>星光来信 · Happy Birthday</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffc870' d='M16 0Q18 15 32 16Q18 18 16 32Q14 18 0 16Q14 14 16 0'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="cover">
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <symbol id="spark" viewBox="0 0 24 24">
+          <path d="M10 3Q11 13 20 14Q11 15 10 23Q9 15 1 14Q9 13 10 3Z M19 1v7m-3.5-3.5h7" />
+        </symbol>
+        <symbol id="hand" viewBox="0 0 24 24">
+          <path
+            d="M7 14V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-7a1.5 1.5 0 0 1 3 0v8-5a1.5 1.5 0 0 1 3 0v8c0 8-9 9-12 5l-5-7q0-3 3-1l2 2Z"
+          />
+        </symbol>
+        <symbol id="gift" viewBox="0 0 24 24">
+          <path d="M2 8h20v4H2zM4 12v9h16v-9M12 8v13M12 8C0 8 6-4 12 8c12 0 6-12 0 0Z" />
+        </symbol>
+        <symbol id="music" viewBox="0 0 24 24">
+          <path d="M9 17V5l12-2v12M9 9l12-2" />
+          <ellipse cx="6" cy="18" rx="3" ry="2.5" />
+          <ellipse cx="18" cy="16" rx="3" ry="2.5" />
+        </symbol>
+        <symbol id="candle" viewBox="0 0 24 24">
+          <path d="M8 22V11h8v11zm0-4 8-5M12 1c-9 10 9 10 0 0ZM5 22h14" />
+        </symbol>
+        <symbol id="burst" viewBox="0 0 24 24">
+          <path
+            d="M12 7V2m0 20v-5M7 12H2m20 0h-5M8 8 5 5m14 14-3-3M8 16l-3 3M19 5l-3 3M12 12h.1M8 2h.1m14 6h.1M16 22h.1M2 16h.1"
+          />
+        </symbol>
+        <symbol id="more" viewBox="0 0 24 24"><path stroke-width="3.5" d="M4 12h.1m8 0h.1m8 0h.1" /></symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7" /></symbol>
+      </defs>
+    </svg>
+    <div id="sky" aria-hidden="true"></div>
+    <main id="canvas-container" aria-label="星光蛋糕，拖动旋转，双指缩放"></main>
+    <header>
+      <div class="brand">
+        <svg><use href="#spark" /></svg>星光来信
+      </div>
+      <div class="sound">
+        <button id="btn-music" title="播放或暂停音乐" aria-pressed="false">
+          <svg><use href="#music" /></svg><span id="music-label">开启音乐</span>
+        </button>
+        <button id="next-song" aria-label="切换下一曲" title="下一曲">▷Ⅰ</button>
+      </div>
+    </header>
+    <div id="wishes-panel">
+      <div class="ornament">✦</div>
+      <h1>Happy Birthday</h1>
+      <div id="type-lines-container"></div>
+    </div>
+    <div id="welcome">
+      <button class="gold" id="start" disabled>星光汇聚中…</button>
+      <div id="begin-tip">轻触开启 · 建议打开声音</div>
+    </div>
+    <nav id="dock" hidden>
+      <button id="btn-firework">
+        <svg><use href="#burst" /></svg>烟花
+      </button>
+      <button id="btn-mic">
+        <svg><use href="#candle" /></svg><span>许愿</span>
+      </button>
+      <button id="btn-gift" class="gold">
+        <svg><use href="#gift" /></svg><span id="gift-label">变礼盒</span>
+      </button>
+      <button id="btn-hand" aria-pressed="false">
+        <svg><use href="#hand" /></svg><span>手势</span>
+      </button>
+      <button id="btn-more">
+        <svg><use href="#more" /></svg>更多
+      </button>
+    </nav>
+    <div id="album" hidden>
+      <button id="prev" aria-label="上一张">‹</button><button id="play-photos">自动播放</button
+      ><button id="put-back" hidden>放回</button><button id="next" aria-label="下一张">›</button>
+    </div>
+    <aside id="camera-panel" hidden>
+      <video id="webcam-video" playsinline muted></video>
+      <div id="gesture-badge"></div>
+      <div class="tips">握拳合上 · 张手打开<br />捏合看照片 · 挥手旋转</div>
+    </aside>
+    <div id="message" role="status" hidden></div>
+    <dialog id="options">
+      <button class="close" aria-label="关闭">×</button>
+      <h2>更多选项</h2>
+      <button id="btn-replay">重播星光蛋糕</button>
+      <button id="btn-edit">自定义祝福与照片</button>
+      <label
+        >画质
+        <select id="quality">
+          <option value="auto">自动</option>
+          <option value="low">流畅</option>
+          <option value="mid">均衡</option>
+          <option value="high">高清</option>
+        </select></label
+      >
+      <p>拖动旋转，双指或滚轮缩放。打开礼盒后，轻触照片可放大。</p>
+    </dialog>
+    <dialog id="editor">
+      <button class="close" aria-label="关闭">×</button>
+      <h2>写下你的祝福</h2>
+      <textarea id="input-lines" rows="4" aria-label="祝福语，每行一句" maxlength="280"></textarea>
+      <label class="pick"
+        >选择照片<input type="file" multiple accept="image/jpeg,image/png,image/webp" id="gift-photo-upload"
+      /></label>
+      <p id="photo-info"></p>
+      <p>预览只在本页生效。发布时把配置文件和同名原图分别放到仓库根目录和 photos 文件夹。</p>
+      <div class="row">
+        <button id="download-config">下载配置</button><button id="export">导出单页</button
+        ><button class="gold" id="apply">预览</button>
+      </div>
+    </dialog>
+    <dialog id="wish">
+      <button class="close" aria-label="关闭">×</button>
+      <h2>许个愿吧</h2>
+      <p>闭上眼睛，在心里许下一个愿望。准备好后，朝麦克风轻轻吹气，或直接点一下吹灭蜡烛。</p>
+      <button id="blow" class="gold">点一下吹灭</button>
+      <button id="listen">用麦克风吹蜡烛</button>
+      <p id="mic-state">只在本机检测音量，不录音。开启麦克风可能短暂影响音乐。</p>
+    </dialog>
+    <audio id="song" preload="auto" loop src="assets/birthday.wav"></audio>
+    <script src="vendor/three.min.js"></script>
+    <script src="vendor/CopyShader.js"></script>
+    <script src="vendor/LuminosityHighPassShader.js"></script>
+    <script src="vendor/EffectComposer.js"></script>
+    <script src="vendor/RenderPass.js"></script>
+    <script src="vendor/ShaderPass.js"></script>
+    <script src="vendor/UnrealBloomPass.js"></script>
+    <script src="config.js"></script>
+    <script src="assets/tracks.js"></script>
+    <script src="scene.js"></script>
+    <script src="gestures.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
