@@ -185,30 +185,30 @@
     <!-- 3D 渲染画布容器 -->
     <div id="canvas-container" class="w-full h-full absolute inset-0 z-0"></div>
 
-    <!-- 右侧（移动端居中偏下）祝福语排版层 -->
-    <div id="wishes-panel" class="absolute z-10 inset-x-6 bottom-20 md:bottom-auto md:inset-x-auto md:right-[8%] lg:right-[12%] md:top-1/2 md:-translate-y-1/2 text-center md:text-left max-w-sm">
-        <div class="font-script gold-title text-5xl sm:text-6xl md:text-7xl leading-none tracking-wide">
+    <!-- 画面正中央祝福语排版层 -->
+    <div id="wishes-panel" class="absolute z-10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center w-[90%] max-w-md px-4">
+        <div class="font-script gold-title text-4xl sm:text-5xl md:text-6xl leading-none tracking-wide">
             Happy
         </div>
-        <div class="font-serif-en text-xs sm:text-sm tracking-[0.58em] text-amber-200/80 uppercase mt-1 mb-3 pl-1">
+        <div class="font-serif-en text-[11px] sm:text-xs tracking-[0.58em] text-amber-200/80 uppercase mt-1 mb-2">
             BIRTHDAY
         </div>
-        <div class="font-serif-en text-xl sm:text-2xl text-amber-100/95 tracking-widest mb-1.5">
-            <span class="italic text-amber-300/80 text-lg mr-2">to</span><span id="recipient-en">Lily</span>
+        <div class="font-serif-en text-lg sm:text-xl text-amber-100/95 tracking-widest mb-1">
+            <span class="italic text-amber-300/80 text-base mr-2">to</span><span id="recipient-en">Lily</span>
         </div>
-        <div class="text-[11px] sm:text-xs tracking-[0.22em] text-amber-200/55 mb-5">
+        <div class="text-[11px] sm:text-xs tracking-[0.22em] text-amber-200/55 mb-3">
             25 岁生日快乐 · 今天你是主角
         </div>
 
         <!-- 逐字打字机中文祝福 -->
-        <div class="space-y-2 text-sm sm:text-base text-amber-50/90 leading-relaxed font-light min-h-[115px]">
+        <div class="space-y-1 text-xs sm:text-sm text-amber-50/90 leading-relaxed font-light min-h-[84px]">
             <p id="type-line-1"></p>
             <p id="type-line-2"></p>
             <p id="type-line-3"></p>
             <p id="type-line-4"></p>
         </div>
 
-        <div class="mt-6 text-right text-xs sm:text-sm text-amber-200/80 tracking-widest italic min-h-[24px]">
+        <div class="mt-3 text-center text-xs text-amber-200/80 tracking-widest italic min-h-[20px]">
             <span id="type-sign"></span>
         </div>
     </div>
@@ -234,13 +234,13 @@
         <button id="btn-music" class="glass-btn px-4 py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
             <span>🎵</span><span id="music-label">生日八音盒</span>
         </button>
-        <button id="btn-edit" class="glass-btn px-4 py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
-            <span>💌</span><span>自定义祝福</span>
-        </button>
     </div>
 
-    <!-- 右上角开启手势控制按钮（位置与样式迁移自 521.html） -->
-    <div class="fixed top-4 right-4 z-30 flex flex-col items-end gap-2">
+    <!-- 右上角顶部按钮区：自定义祝福 & 开启手势控制 -->
+    <div class="fixed top-4 right-4 z-30 flex items-center gap-2">
+        <button id="btn-edit" class="glass-btn px-3.5 py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-1.5">
+            <span>💌</span><span>自定义祝福</span>
+        </button>
         <button id="btn-camera" class="glass-btn px-3.5 py-1.5 rounded-full text-xs text-amber-100 cursor-pointer flex items-center gap-2">
             <span id="cam-indicator" class="cam-dot"></span>
             <span id="cam-btn-text">开启手势控制</span>
@@ -1331,13 +1331,13 @@
                 else if (i % 5 === 0) { geo = bellGeo; mat = mats[0]; }
 
                 const mesh = new THREE.Mesh(geo, mat);
-                mesh.scale.setScalar(0.65 + Math.random() * 0.72);
+                mesh.scale.setScalar(0.38 + Math.random() * 0.42);
                 const sPhi = Math.acos(2 * Math.random() - 1);
                 const sTheta = Math.random() * Math.PI * 2;
-                const sR = 135 + Math.random() * 145;
+                const sR = 95 + Math.random() * 105;
                 const scatterPos = new THREE.Vector3(
                     sR * Math.sin(sPhi) * Math.cos(sTheta),
-                    sR * Math.cos(sPhi) + 20,
+                    sR * Math.cos(sPhi) + 15,
                     sR * Math.sin(sPhi) * Math.sin(sTheta)
                 );
                 mesh.position.set(0, 10, 0);
@@ -1366,7 +1366,7 @@
         }
 
         function addSurprisePhotoCard(tex, isDefault = false) {
-            const geo = new THREE.BoxGeometry(72, 88, 2);
+            const geo = new THREE.BoxGeometry(48, 58, 1.5);
             const frontMat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.FrontSide });
             const backMat = new THREE.MeshStandardMaterial({ color: 0x3b181e, metalness: 0.7, roughness: 0.3 });
             const edgeMat = new THREE.MeshBasicMaterial({ color: 0xfffaf0 });
@@ -1388,8 +1388,8 @@
             const dummy = new THREE.Object3D();
             surprisePhotos.forEach((card, idx) => {
                 const angle = (idx / count) * Math.PI * 2;
-                const r = 185 + (idx % 2) * 38;
-                const y = Math.sin(idx * 1.4) * 58 + 18;
+                const r = 135 + (idx % 2) * 28;
+                const y = Math.sin(idx * 1.4) * 42 + 12;
                 card.userData.scatterPos.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
                 dummy.position.copy(card.userData.scatterPos);
                 dummy.lookAt(0, y, 0);
@@ -2055,12 +2055,12 @@
                         card.position.lerp(localT, 0.14);
                         const targetQ = camera.quaternion.clone().premultiply(invCakeQuat);
                         card.quaternion.slerp(targetQ, 0.14);
-                        card.scale.lerp(new THREE.Vector3(1.65, 1.65, 1.65), 0.14);
+                        card.scale.lerp(new THREE.Vector3(1.35, 1.35, 1.35), 0.14);
                     } else {
                         card.position.lerp(card.userData.scatterPos, lerpF);
                         card.position.y += Math.sin(tNow * 1.6 + card.userData.phase) * 0.1;
                         card.quaternion.slerp(card.userData.scatterQuat, lerpF);
-                        const s = focusedPhotoIdx >= 0 ? 0.72 : 1.0;
+                        const s = focusedPhotoIdx >= 0 ? 0.68 : 1.0;
                         card.scale.lerp(new THREE.Vector3(s, s, s), lerpF);
                     }
                 });
