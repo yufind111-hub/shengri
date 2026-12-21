@@ -14,8 +14,6 @@
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-    <!-- 引入 Tone.js 用于播放欢快生日歌 -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <!-- MediaPipe Hands 手势识别 (多源极速加载) -->
     <script>
         window.__mpLoadingPromise = null;
@@ -452,15 +450,15 @@
         const DEFAULT_CAM_Z = 620;
         const DEFAULT_ROT_X = 0.24;
 
-        // 欢快生日歌八音盒状态
-        let isMusicPlaying = false;
-        let musicTimer = null;
-        let musicSynth = null;
-        let bassSynth = null;
-        let masterLimiter = null; // 总输出限幅器，防止手机外放削波产生电杂音
-        let currentSongIdx = 0;
+        // 音频由浏览器本地合成一次，循环播放时不依赖主线程的音符定时器。
+        let musicContext = null;
+        let musicBuffer = null;
+        let musicPlayer = null;
+        let musicLoading = null;
+        let musicMuted = false;
+        const songOffsets = [];
 
-        // 3 种不同音色与节奏风格的生日歌配置
+        // 保留原有的六套音色、节奏和乐谱
         const BIRTHDAY_SONGS = [
             {
                 name: '欢快生日歌',
@@ -1572,15 +1570,36 @@
             }
 
             const presetCards = [
-                { caption: 'Happy Birthday', date: 'Special Day', emoji: '🎂', title: 'SWEET WISHES', subtitle: '愿你岁岁常欢愉', colors: ['#3b1d36', '#6b2158', '#1f0d1c'] },
-                { caption: 'Starlight Night', date: 'Memory #2', emoji: '✨', title: 'SHINING STAR', subtitle: '每一刻都闪闪发光', colors: ['#0c4a6e', '#0284c7', '#082f49'] },
-                { caption: 'Forever Young', date: 'Memory #3', emoji: '💐', title: 'ROSES & LOVE', subtitle: '被温柔与鲜花围绕', colors: ['#3f1d28', '#702940', '#210d14'] },
-                { caption: 'Golden Time', date: 'Memory #4', emoji: '🎁', title: 'BEST SURPRISE', subtitle: '所有美好如期而至', colors: ['#2b1d0e', '#4a3219', '#170f07'] },
-                { caption: 'Ocean Breeze', date: 'Memory #5', emoji: '🌊', title: 'FREE & HAPPY', subtitle: '奔赴山海与自由', colors: ['#1e3a8a', '#2563eb', '#172554'] },
-                { caption: 'Make A Wish', date: 'Memory #6', emoji: '🕯️', title: 'LIGHT & HOPE', subtitle: '点亮心底所有愿望', colors: ['#0f2922', '#1e3a2f', '#091512'] }
+                // 将你的照片上传到 GitHub 仓库的 photos/ 文件夹，并按需修改下面 imgUrl 文件名
+                { imgUrl: './photos/1.jpg', caption: 'Happy Birthday', date: 'Special Day', emoji: '🎂', title: 'SWEET WISHES', subtitle: '愿你岁岁常欢愉', colors: ['#3b1d36', '#6b2158', '#1f0d1c'] },
+                { imgUrl: './photos/2.jpg', caption: 'Starlight Night', date: 'Memory #2', emoji: '✨', title: 'SHINING STAR', subtitle: '每一刻都闪闪发光', colors: ['#0c4a6e', '#0284c7', '#082f49'] },
+                { imgUrl: './photos/3.jpg', caption: 'Forever Young', date: 'Memory #3', emoji: '💐', title: 'ROSES & LOVE', subtitle: '被温柔与鲜花围绕', colors: ['#3f1d28', '#702940', '#210d14'] },
+                { imgUrl: './photos/4.jpg', caption: 'Golden Time', date: 'Memory #4', emoji: '🎁', title: 'BEST SURPRISE', subtitle: '所有美好如期而至', colors: ['#2b1d0e', '#4a3219', '#170f07'] },
+                { imgUrl: './photos/5.jpg', caption: 'Ocean Breeze', date: 'Memory #5', emoji: '🌊', title: 'FREE & HAPPY', subtitle: '奔赴山海与自由', colors: ['#1e3a8a', '#2563eb', '#172554'] },
+                { imgUrl: './photos/6.jpg', caption: 'Make A Wish', date: 'Memory #6', emoji: '🕯️', title: 'LIGHT & HOPE', subtitle: '点亮心底所有愿望', colors: ['#0f2922', '#1e3a2f', '#091512'] }
             ];
             presetCards.forEach(cfg => {
-                addSurprisePhotoCard(createDefaultPolaroidTex(cfg), true);
+                // 先用默认插画占位，保证页面立刻可交互
+                const tex = createDefaultPolaroidTex(cfg);
+                addSurprisePhotoCard(tex, true);
+                const card = surprisePhotos[surprisePhotos.length - 1];
+
+                // 若配置了 GitHub 上的照片路径，则异步加载并自动替换相框贴图
+                if (cfg.imgUrl) {
+                    const img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    img.onload = () => {
+                        const newTex = createImagePolaroidTex(img, cfg.caption, cfg.date);
+                        const frontMat = card.material && card.material[4];
+                        if (frontMat) {
+                            if (frontMat.map) frontMat.map.dispose();
+                            frontMat.map = newTex;
+                            frontMat.needsUpdate = true;
+                        }
+                        card.userData.isDefault = false;
+                    };
+                    img.src = cfg.imgUrl;
+                }
             });
             layoutSurprisePhotos();
         }
@@ -1837,88 +1856,138 @@
             }
         }
 
-        /**
-         * 循环切换并播放不同风格的生日歌
-         */
-        async function toggleBirthdayMusic(forcePlay = false) {
-            const label = document.getElementById('music-label');
-            const btn = document.getElementById('btn-music');
+        // 直接使用 V5 乐谱预渲染整轮音乐，六首之间无需重新创建实时合成器。
+        async function renderBirthdaySongs() {
+            const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+            const sampleRate = 44100;
+            let totalMs = 0;
+            songOffsets.length = 0;
+            for (const song of BIRTHDAY_SONGS) {
+                songOffsets.push(totalMs / 1000);
+                totalMs += song.notes.length * song.tempo;
+            }
+            const offline = new Offline(1, Math.round(totalMs * sampleRate / 1000), sampleRate);
+            const bassEnv = { attack: 0.01, decay: 0.22, sustain: 0.05, release: 0.45 };
 
-            clearInterval(musicTimer);
-
-            if (forcePlay) {
-                isMusicPlaying = true;
-            } else if (!isMusicPlaying) {
-                // 从静音恢复，从第一首开始
-                currentSongIdx = 0;
-                isMusicPlaying = true;
-            } else if (currentSongIdx < BIRTHDAY_SONGS.length - 1) {
-                // 切换到下一首风格
-                currentSongIdx++;
-                isMusicPlaying = true;
-            } else {
-                // 最后一首播完后进入静音
-                isMusicPlaying = false;
-                if (label) label.textContent = '音乐 · 已静音';
-                if (btn) btn.style.borderColor = 'rgba(245, 222, 179, 0.25)';
-                return;
+            function addNote(note, at, type, env, db) {
+                if (!note) return;
+                const semitones = 'C D EF G A B'.indexOf(note[0]) - 9 + 12 * (Number(note[1]) - 4);
+                const osc = offline.createOscillator();
+                const level = offline.createGain();
+                osc.type = type;
+                osc.frequency.value = 440 * Math.pow(2, semitones / 12);
+                const peak = Math.pow(10, db / 20);
+                const end = at + 0.25; // 原曲的八分音符，120 BPM
+                const amp = level.gain;
+                amp.setValueAtTime(0, at);
+                amp.linearRampToValueAtTime(peak, at + env.attack);
+                amp.setTargetAtTime(peak * env.sustain, at + env.attack, env.decay / 4);
+                amp.setTargetAtTime(0, end, env.release / 6);
+                osc.connect(level);
+                level.connect(offline.destination);
+                osc.start(at);
+                osc.stop(end + env.release * 1.6);
             }
 
+            BIRTHDAY_SONGS.forEach((song, i) => {
+                song.notes.forEach(([melody, bass], j) => {
+                    const at = songOffsets[i] + j * song.tempo / 1000;
+                    addNote(shiftNoteOctave(melody, song.octaveShift), at, song.osc, song.env, song.vol);
+                    addNote(bass, at, song.bassOsc, bassEnv, song.bassVol);
+                });
+            });
+
+            const buffer = await offline.startRendering();
+            const pcm = buffer.getChannelData(0);
+            // 在末尾的休止段收掉残响，预留峰值余量，防止循环边界咔哒声和削波。
+            const fade = Math.round(sampleRate * 0.05);
+            for (let i = 0; i < fade; i++) pcm[pcm.length - 1 - i] *= i / fade;
+            let peak = 0;
+            for (let i = 0; i < pcm.length; i++) peak = Math.max(peak, Math.abs(pcm[i]));
+            if (peak > 0.72) {
+                const scale = 0.72 / peak;
+                for (let i = 0; i < pcm.length; i++) pcm[i] *= scale;
+            }
+            return buffer;
+        }
+
+        function playingSongIndex() {
+            if (!musicPlayer) return -1;
+            const elapsed = Math.max(0, musicContext.currentTime - musicPlayer.start);
+            const position = (musicPlayer.offset + elapsed) % musicBuffer.duration;
+            let index = 0;
+            while (index + 1 < songOffsets.length && position >= songOffsets[index + 1]) index++;
+            return index;
+        }
+
+        function updateMusicLabel() {
+            const index = playingSongIndex();
+            const active = index >= 0 && musicContext.state === 'running';
+            const text = active ? BIRTHDAY_SONGS[index].name + ' · 播放中'
+                : musicMuted ? '音乐 · 已静音' : BIRTHDAY_SONGS[0].name;
+            const label = document.getElementById('music-label');
+            if (label.textContent !== text) label.textContent = text;
+            document.getElementById('btn-music').style.borderColor =
+                active ? 'rgba(253, 224, 71, 0.85)' : 'rgba(245, 222, 179, 0.25)';
+        }
+
+        function switchBirthdaySong(index) {
+            const now = musicContext.currentTime;
+            // 淡出旧声部再释放，快速连续切换也不会突然截断非零波形。
+            if (musicPlayer) {
+                const { source, level } = musicPlayer;
+                level.gain.cancelScheduledValues(now);
+                level.gain.setTargetAtTime(0, now, 0.009);
+                source.stop(now + 0.09);
+                musicPlayer = null;
+            }
+            musicMuted = index >= BIRTHDAY_SONGS.length;
+            if (!musicMuted) {
+                const source = musicContext.createBufferSource();
+                const level = musicContext.createGain();
+                const start = now + 0.035;
+                const offset = songOffsets[index];
+                source.buffer = musicBuffer;
+                source.loop = true;
+                level.gain.setValueAtTime(0, now);
+                level.gain.linearRampToValueAtTime(1, start + 0.012);
+                source.connect(level);
+                level.connect(musicContext.destination);
+                source.onended = () => { source.disconnect(); level.disconnect(); };
+                source.start(start, offset);
+                musicPlayer = { source, level, start, offset };
+            }
+            updateMusicLabel();
+        }
+
+        async function toggleBirthdayMusic(forcePlay = false) {
             try {
-                await Tone.start();
-                if (Tone.context && Tone.context.state !== 'running') {
-                    isMusicPlaying = false;
+                if (!musicContext) {
+                    const Audio = window.AudioContext || window.webkitAudioContext;
+                    musicContext = new Audio({ latencyHint: 'playback' });
+                    musicContext.onstatechange = updateMusicLabel;
+                    // 这个定时器只刷新曲名，不控制音频节拍。
+                    setInterval(() => { if (musicPlayer) updateMusicLabel(); }, 400);
+                }
+                const wasPlaying = musicPlayer && musicContext.state === 'running';
+                if (!forcePlay && wasPlaying) {
+                    switchBirthdaySong(playingSongIndex() + 1);
                     return;
                 }
-                // 增加预缓冲时间，防止主线程运行手势识别时音频卡顿/爆音
-                if (Tone.context) {
-                    Tone.context.lookAhead = 0.12;
+                if (!forcePlay) musicMuted = false;
+                if (musicMuted) return;
+                if (musicContext.state !== 'running') {
+                    // 移动端需要在触摸事件内直接调用 resume，不能先等待合成完成。
+                    musicContext.resume().catch(() => {});
                 }
-                if (!masterLimiter) {
-                    masterLimiter = new Tone.Limiter(-2).toDestination();
+                if (!musicBuffer) {
+                    if (!musicLoading) musicLoading = renderBirthdaySongs().finally(() => { musicLoading = null; });
+                    musicBuffer = await musicLoading;
                 }
-            } catch (e) {
-                isMusicPlaying = false;
-                return;
+                if (!musicPlayer && !musicMuted) switchBirthdaySong(0);
+            } catch (error) {
+                console.warn('生日歌初始化失败，可点击音乐按钮重试', error);
             }
-
-            const song = BIRTHDAY_SONGS[currentSongIdx];
-
-            // 延迟释放旧合成器，避免正在发声的波形被强行截断产生“咔哒”杂音
-            const oldMusicSynth = musicSynth;
-            const oldBassSynth = bassSynth;
-            if (oldMusicSynth) setTimeout(() => { try { oldMusicSynth.dispose(); } catch (e) {} }, 600);
-            if (oldBassSynth) setTimeout(() => { try { oldBassSynth.dispose(); } catch (e) {} }, 600);
-
-            musicSynth = new Tone.PolySynth(Tone.Synth, {
-                oscillator: { type: song.osc },
-                envelope: song.env
-            }).connect(masterLimiter);
-            musicSynth.volume.value = song.vol;
-
-            bassSynth = new Tone.Synth({
-                oscillator: { type: song.bassOsc },
-                envelope: { attack: 0.01, decay: 0.22, sustain: 0.05, release: 0.45 }
-            }).connect(masterLimiter);
-            bassSynth.volume.value = song.bassVol;
-
-            let idx = 0;
-            if (label) label.textContent = `${song.name} · 播放中`;
-            if (btn) btn.style.borderColor = 'rgba(253, 224, 71, 0.85)';
-
-            musicTimer = setInterval(() => {
-                if (!isMusicPlaying) return;
-                const [melody, bass] = song.notes[idx];
-                if (melody) musicSynth.triggerAttackRelease(shiftNoteOctave(melody, song.octaveShift), '8n');
-                if (bass) bassSynth.triggerAttackRelease(bass, '8n');
-                idx++;
-
-                // 当前曲目播放完毕，自动轮播到下一首风格
-                if (idx >= song.notes.length) {
-                    currentSongIdx = (currentSongIdx + 1) % BIRTHDAY_SONGS.length;
-                    toggleBirthdayMusic(true);
-                }
-            }, song.tempo);
         }
 
         /**
@@ -2418,17 +2487,15 @@
         window.onload = function () {
             init();
             animate();
-            toggleBirthdayMusic(true).then(() => {
-                if (!isMusicPlaying) {
-                    const autoStart = () => {
-                        if (!isMusicPlaying) toggleBirthdayMusic(true);
-                        window.removeEventListener('pointerdown', autoStart);
-                        window.removeEventListener('touchstart', autoStart);
-                    };
-                    window.addEventListener('pointerdown', autoStart, { once: true });
-                    window.addEventListener('touchstart', autoStart, { once: true });
-                }
-            });
+            // 先注册解锁事件，避免浏览器挂起自动播放时漏掉第一次触摸。
+            const unlockMusic = (event) => {
+                if (musicMuted || event.target.closest?.('#btn-music')) return;
+                if (!musicPlayer || musicContext?.state !== 'running') toggleBirthdayMusic(true);
+            };
+            window.addEventListener('pointerdown', unlockMusic, { passive: true });
+            window.addEventListener('touchend', unlockMusic, { passive: true });
+            window.addEventListener('click', unlockMusic, true);
+            toggleBirthdayMusic(true);
         };
     </script>
 </body>
