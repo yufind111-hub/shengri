@@ -468,7 +468,130 @@
         }
 
         /**
-         * 辅助函数：生成单层蛋糕的奶油侧面、珍珠边、花边与立体玫瑰花簇（恢复自备份版）
+         * 构建开场汇聚星尘、深空背景繁星与引导光点拖尾
+         */
+        function buildIntroAndStars() {
+            // 1. 开场向中心汇聚的星尘
+            const introCount = 1400;
+            const bgPos = new Float32Array(introCount * 3);
+            introBgDirs = [];
+            for (let i = 0; i < introCount; i++) {
+                const r = 180 + Math.random() * 340;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(2 * Math.random() - 1);
+                const x = r * Math.sin(phi) * Math.cos(theta);
+                const y = r * Math.cos(phi) + 10;
+                const z = r * Math.sin(phi) * Math.sin(theta);
+                bgPos[i * 3] = x;
+                bgPos[i * 3 + 1] = y;
+                bgPos[i * 3 + 2] = z;
+                introBgDirs.push({ x, y, z });
+            }
+            const bgGeo = new THREE.BufferGeometry();
+            bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
+            bgStars = new THREE.Points(bgGeo, new THREE.PointsMaterial({
+                size: 4.5,
+                map: glowTex,
+                color: 0xffe4b5,
+                transparent: true,
+                opacity: 0.72,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending
+            }));
+            scene.add(bgStars);
+
+            // 2. 环境闪烁繁星
+            const ambCount = 900;
+            const aPos = new Float32Array(ambCount * 3);
+            const aCol = new Float32Array(ambCount * 3);
+            ambientStarPhases = [];
+            ambientStarBaseCol = [];
+            for (let i = 0; i < ambCount; i++) {
+                const r = 280 + Math.random() * 680;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(2 * Math.random() - 1);
+                aPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+                aPos[i * 3 + 1] = r * Math.cos(phi);
+                aPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+                const c = new THREE.Color(Math.random() > 0.3 ? 0xfff3c4 : 0xbae6fd);
+                aCol[i * 3] = c.r; aCol[i * 3 + 1] = c.g; aCol[i * 3 + 2] = c.b;
+                ambientStarBaseCol.push(c.r, c.g, c.b);
+                ambientStarPhases.push(Math.random() * Math.PI * 2);
+            }
+            const ambGeo = new THREE.BufferGeometry();
+            ambGeo.setAttribute('position', new THREE.BufferAttribute(aPos, 3));
+            ambGeo.setAttribute('color', new THREE.BufferAttribute(aCol, 3));
+            ambientStars = new THREE.Points(ambGeo, new THREE.PointsMaterial({
+                size: 3.6,
+                map: starTex,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.65,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending
+            }));
+            scene.add(ambientStars);
+
+            // 3. 远景深空星场
+            const deepCount = 700;
+            const dPos = new Float32Array(deepCount * 3);
+            const dCol = new Float32Array(deepCount * 3);
+            deepStarPhases = [];
+            deepStarBaseCol = [];
+            for (let i = 0; i < deepCount; i++) {
+                const r = 720 + Math.random() * 900;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(2 * Math.random() - 1);
+                dPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+                dPos[i * 3 + 1] = r * Math.cos(phi);
+                dPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+                const c = new THREE.Color(0xfef3c7);
+                dCol[i * 3] = c.r; dCol[i * 3 + 1] = c.g; dCol[i * 3 + 2] = c.b;
+                deepStarBaseCol.push(c.r, c.g, c.b);
+                deepStarPhases.push(Math.random() * Math.PI * 2);
+            }
+            const deepGeo = new THREE.BufferGeometry();
+            deepGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
+            deepGeo.setAttribute('color', new THREE.BufferAttribute(dCol, 3));
+            deepStarfield = new THREE.Points(deepGeo, new THREE.PointsMaterial({
+                size: 2.8,
+                map: starTex,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.45,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending
+            }));
+            scene.add(deepStarfield);
+
+            // 4. 开场绘制光点与渐变拖尾
+            introCoreSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+                map: glowTex,
+                color: 0xfffbeb,
+                transparent: true,
+                opacity: 0,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending
+            }));
+            cakeGroup.add(introCoreSprite);
+
+            introTrailSprites = [];
+            for (let i = 0; i < 12; i++) {
+                const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+                    map: glowTex,
+                    color: 0xfde68a,
+                    transparent: true,
+                    opacity: 0,
+                    depthWrite: false,
+                    blending: THREE.AdditiveBlending
+                }));
+                cakeGroup.add(sp);
+                introTrailSprites.push(sp);
+            }
+        }
+
+        /**
+         * 构建三层粉金星光蛋糕 + 12棱加亮立体礼盒与红丝带蝴蝶结（恢复自备份版）
          */
         function buildTier(radius, yBottom, yTop, startTime, duration, roseCount, addPt) {
             const h = yTop - yBottom;
@@ -481,10 +604,13 @@
                 const x = Math.cos(a) * radius;
                 const z = Math.sin(a) * radius;
 
+                // 顶边与底边高密度暖白珍珠环
                 addPt(x, yTop, z, 0xfffbeb, rt, 1.5);
                 addPt(x, yBottom, z, 0xfde68a, rt, 1.25);
 
-                for (let s = 0; s < 3; s++) {
+                // 奶油侧面波浪垂直丝滑渐变
+                const colSteps = 3;
+                for (let s = 0; s < colSteps; s++) {
                     const yFrac = Math.random();
                     const y = yBottom + yFrac * h;
                     const wave = Math.sin(a * 14) * 1.6;
@@ -493,17 +619,20 @@
                     addPt(Math.cos(a) * rSide, y, Math.sin(a) * rSide, colHex, rt, 0.78);
                 }
 
+                // 顶部边缘垂直垂坠奶油花边
                 if (i % 2 === 0) {
                     const laceDrop = Math.abs(Math.sin(a * 12)) * 9.5;
                     addPt(Math.cos(a) * (radius + 0.8), yTop - laceDrop, Math.sin(a) * (radius + 0.8), 0xfff8dc, rt, 1.1);
                 }
 
+                // 顶面星光糖霜填充
                 if (i % 3 === 0) {
                     const rr = Math.sqrt(Math.random()) * (radius - 2.5);
                     addPt(Math.cos(a) * rr, yTop + 0.3, Math.sin(a) * rr, 0xfff8dc, rt, 0.68);
                 }
             }
 
+            // 顶部立体玫瑰花簇点缀
             for (let r = 0; r < roseCount; r++) {
                 const a = (r / roseCount) * Math.PI * 2;
                 const rt = startTime + (r / roseCount) * duration;
@@ -524,9 +653,6 @@
             }
         }
 
-        /**
-         * 构建三层粉金星光蛋糕 + 12棱加亮立体礼盒与红丝带蝴蝶结（恢复自备份版）
-         */
         function buildCakeAndGift() {
             if (cakePoints) { cakeGroup.remove(cakePoints); cakePoints.geometry.dispose(); cakePoints.material.dispose(); }
             cakeMeta = [];
