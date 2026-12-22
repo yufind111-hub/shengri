@@ -285,9 +285,10 @@
             #camera-panel {
                 top: 8px;
                 left: 8px;
-                width: 112px;
+                width: 132px;
                 padding: 4px;
                 border-radius: 8px;
+                overflow: hidden;
             }
             #camera-panel .video-box {
                 border-radius: 5px;
@@ -297,9 +298,16 @@
             }
             #camera-panel .gesture-tips {
                 margin-top: 3px;
-                gap: 1px 2px;
-                font-size: 6.5px;
-                letter-spacing: -0.4px;
+                gap: 2px 3px;
+                font-size: 8px;
+                line-height: 1.25;
+                letter-spacing: -0.2px;
+                white-space: normal;
+            }
+            #camera-panel .gesture-tips > div {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
             }
         }
     </style>
