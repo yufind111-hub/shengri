@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+code = r'''<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -279,6 +279,28 @@
             letter-spacing: -0.3px;
             white-space: nowrap;
             color: rgba(254, 243, 199, 0.85);
+        }
+        /* 方案一：移动端专用 CSS 媒体查询，缩小预览窗并完整显示摄像头画面不裁切 */
+        @media (max-width: 768px) {
+            #camera-panel {
+                top: 8px;
+                left: 8px;
+                width: 112px;
+                padding: 4px;
+                border-radius: 8px;
+            }
+            #camera-panel .video-box {
+                border-radius: 5px;
+            }
+            #webcam-video {
+                object-fit: contain !important;
+            }
+            #camera-panel .gesture-tips {
+                margin-top: 3px;
+                gap: 1px 2px;
+                font-size: 6.5px;
+                letter-spacing: -0.4px;
+            }
         }
     </style>
 </head>
@@ -1798,4 +1820,8 @@
         }
     </script>
 </body>
-</html>
+</html>'''
+
+with open("github-mobile-v1.html", "w", encoding="utf-8") as f:
+    f.write(code)
+print("Saved github-mobile-v1.html, bytes:", len(code.encode('utf-8')))
