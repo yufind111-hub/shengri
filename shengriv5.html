@@ -1,4 +1,4 @@
-code = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -43,7 +43,7 @@ code = r'''<!DOCTYPE html>
             return window.__mpLoadingPromise;
         };
     </script>
-    <!-- 方案 A：异步加载 Google Fonts，避免弱网阻塞首屏渲染 -->
+    <!-- 异步加载 Google Fonts，避免弱网阻塞首屏渲染 -->
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Serif+SC:wght@300;400;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Serif+SC:wght@300;400;600&display=swap" rel="stylesheet"></noscript>
     <style>
@@ -280,7 +280,7 @@ code = r'''<!DOCTYPE html>
             white-space: nowrap;
             color: rgba(254, 243, 199, 0.85);
         }
-        /* 方案一：移动端专用 CSS 媒体查询，缩小预览窗并完整显示摄像头画面不裁切 */
+        /* 移动端专用 CSS 媒体查询，缩小预览窗并完整显示摄像头画面不裁切 */
         @media (max-width: 768px) {
             #camera-panel {
                 top: 8px;
@@ -440,6 +440,7 @@ code = r'''<!DOCTYPE html>
         let musicBuffer = null;
         let musicPlayer = null;
         let musicLoading = null;
+        let musicLabelTimer = null;
         let musicMuted = false;
         const songOffsets = [];
 
@@ -615,7 +616,7 @@ code = r'''<!DOCTYPE html>
             buildAmbientStars();
             buildDeepStarfield();
             buildStarlightCake();
-            // 方案 B：首屏暂不构建隐藏的照片墙与 72 个 3D 装饰物，等第一次拆礼盒或上传照片时懒加载
+            // 首屏暂不构建隐藏的照片墙与 72 个 3D 装饰物，等第一次拆礼盒或上传照片时懒加载
             setupEvents();
         }
 
@@ -1347,6 +1348,14 @@ code = r'''<!DOCTYPE html>
             }
         }
 
+        function noteToSemitones(note) {
+            const m = String(note).match(/^([A-G])([#b]?)(-?\d+)$/);
+            if (!m) return NaN;
+            const baseMap = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+            const accidental = m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0;
+            return baseMap[m[1]] + accidental - 9 + 12 * (Number(m[3]) - 4);
+        }
+
         async function renderBirthdaySongs() {
             const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
             const sampleRate = 44100;
@@ -1356,7 +1365,8 @@ code = r'''<!DOCTYPE html>
             const bassEnv = { attack: 0.01, decay: 0.22, sustain: 0.05, release: 0.45 };
             function addNote(note, at, type, env, db) {
                 if (!note) return;
-                const semitones = 'C D EF G A B'.indexOf(note[0]) - 9 + 12 * (Number(note[1]) - 4);
+                const semitones = noteToSemitones(note);
+                if (Number.isNaN(semitones)) return;
                 const osc = offline.createOscillator(), level = offline.createGain();
                 osc.type = type; osc.frequency.value = 440 * Math.pow(2, semitones / 12);
                 const peak = Math.pow(10, db / 20), end = at + 0.25, amp = level.gain;
@@ -1427,7 +1437,8 @@ code = r'''<!DOCTYPE html>
                     const Audio = window.AudioContext || window.webkitAudioContext;
                     musicContext = new Audio({ latencyHint: 'playback' });
                     musicContext.onstatechange = updateMusicLabel;
-                    setInterval(() => { if (musicPlayer) updateMusicLabel(); }, 400);
+                    if (musicLabelTimer) clearInterval(musicLabelTimer);
+                    musicLabelTimer = setInterval(() => { if (musicPlayer) updateMusicLabel(); }, 400);
                 }
                 const wasPlaying = musicPlayer && musicContext.state === 'running';
                 if (!forcePlay && wasPlaying) { switchBirthdaySong(playingSongIndex() + 1); return; }
@@ -1765,7 +1776,7 @@ code = r'''<!DOCTYPE html>
                 surprisePhotos.forEach(card => { if (giftSurpriseGroup && card.parent !== giftSurpriseGroup) giftSurpriseGroup.attach(card); });
             }
 
-            // 方案一：放大查看照片时平滑将泛光降至 0.32，防止过曝；放回后恢复 0.95
+            // 放大查看照片时平滑将泛光降至 0.32，防止过曝；放回后恢复 0.95
             if (bloomPass) {
                 const targetBloom = focusedPhotoIdx >= 0 ? 0.32 : 0.95;
                 if (Math.abs(targetBloom - bloomPass.strength) > 0.002) {
@@ -1799,17 +1810,30 @@ code = r'''<!DOCTYPE html>
         const startApp = function () {
             init();
             animate();
+            const removeUnlockListeners = () => {
+                window.removeEventListener('pointerdown', unlockMusic);
+                window.removeEventListener('touchend', unlockMusic);
+                window.removeEventListener('click', unlockMusic, true);
+            };
             const unlockMusic = (event) => {
                 if (musicMuted || event.target.closest?.('#btn-music')) return;
-                if (!musicPlayer || musicContext?.state !== 'running') toggleBirthdayMusic(true);
+                if (!musicPlayer || musicContext?.state !== 'running') {
+                    toggleBirthdayMusic(true).then(() => {
+                        if (musicPlayer && musicContext?.state === 'running') removeUnlockListeners();
+                    });
+                } else {
+                    removeUnlockListeners();
+                }
             };
             window.addEventListener('pointerdown', unlockMusic, { passive: true });
             window.addEventListener('touchend', unlockMusic, { passive: true });
             window.addEventListener('click', unlockMusic, true);
-            // 方案 C：进场前 3 秒专注渲染星光动画，3 秒后再自动加载并尝试播放生日歌
+            // 进场前 3 秒专注渲染星光动画，3 秒后再自动加载并尝试播放生日歌
             setTimeout(() => {
                 if (!musicMuted && (!musicPlayer || musicContext?.state !== 'running')) {
-                    toggleBirthdayMusic(true);
+                    toggleBirthdayMusic(true).then(() => {
+                        if (musicPlayer && musicContext?.state === 'running') removeUnlockListeners();
+                    });
                 }
             }, 3000);
         };
@@ -1820,8 +1844,4 @@ code = r'''<!DOCTYPE html>
         }
     </script>
 </body>
-</html>'''
-
-with open("github-mobile-v1.html", "w", encoding="utf-8") as f:
-    f.write(code)
-print("Saved github-mobile-v1.html, bytes:", len(code.encode('utf-8')))
+</html>
