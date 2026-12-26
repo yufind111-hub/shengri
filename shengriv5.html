@@ -1786,7 +1786,7 @@
 
             // 放大查看照片时平滑将泛光降至 0.32，防止过曝；放回后恢复 0.95
             if (bloomPass) {
-                const targetBloom = focusedPhotoIdx >= 0 ? 0.25 : 0.95;
+                const targetBloom = focusedPhotoIdx >= 0 ? 0.25 : 0.85;
                 if (Math.abs(targetBloom - bloomPass.strength) > 0.002) {
                     bloomPass.strength += (targetBloom - bloomPass.strength) * Math.min(1, dt * 6.0);
                 }
