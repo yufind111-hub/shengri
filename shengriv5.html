@@ -1163,27 +1163,36 @@
             }
             const photoCdnBase = 'https://cdn.jsdelivr.net/gh/yufind111-hub/shengri@main/photos/';
             const presetCards = [
-                { imgUrl: photoCdnBase + '1.jpg', caption: 'Happy Birthday', date: 'Special Day', emoji: '🎂', title: 'SWEET WISHES', subtitle: '愿你岁岁常欢愉', colors: ['#3b1d36', '#6b2158', '#1f0d1c'] },
-                { imgUrl: photoCdnBase + '2.jpg', caption: 'Starlight Night', date: 'Memory #2', emoji: '✨', title: 'SHINING STAR', subtitle: '每一刻都闪闪发光', colors: ['#0c4a6e', '#0284c7', '#082f49'] },
-                { imgUrl: photoCdnBase + '3.jpg', caption: 'Forever Young', date: 'Memory #3', emoji: '💐', title: 'ROSES & LOVE', subtitle: '被温柔与鲜花围绕', colors: ['#3f1d28', '#702940', '#210d14'] },
-                { imgUrl: photoCdnBase + '4.jpg', caption: 'Golden Time', date: 'Memory #4', emoji: '🎁', title: 'BEST SURPRISE', subtitle: '所有美好如期而至', colors: ['#2b1d0e', '#4a3219', '#170f07'] },
-                { imgUrl: photoCdnBase + '5.jpg', caption: 'Ocean Breeze', date: 'Memory #5', emoji: '🌊', title: 'FREE & HAPPY', subtitle: '奔赴山海与自由', colors: ['#1e3a8a', '#2563eb', '#172554'] },
-                { imgUrl: photoCdnBase + '6.jpg', caption: 'Make A Wish', date: 'Memory #6', emoji: '🕯️', title: 'LIGHT & HOPE', subtitle: '点亮心底所有愿望', colors: ['#0f2922', '#1e3a2f', '#091512'] }
+                { file: '1.jpg', caption: 'Happy Birthday', date: 'Special Day', emoji: '🎂', title: 'SWEET WISHES', subtitle: '愿你岁岁常欢愉', colors: ['#3b1d36', '#6b2158', '#1f0d1c'] },
+                { file: '2.jpg', caption: 'Starlight Night', date: 'Memory #2', emoji: '✨', title: 'SHINING STAR', subtitle: '每一刻都闪闪发光', colors: ['#0c4a6e', '#0284c7', '#082f49'] },
+                { file: '3.jpg', caption: 'Forever Young', date: 'Memory #3', emoji: '💐', title: 'ROSES & LOVE', subtitle: '被温柔与鲜花围绕', colors: ['#3f1d28', '#702940', '#210d14'] },
+                { file: '4.jpg', caption: 'Golden Time', date: 'Memory #4', emoji: '🎁', title: 'BEST SURPRISE', subtitle: '所有美好如期而至', colors: ['#2b1d0e', '#4a3219', '#170f07'] },
+                { file: '5.jpg', caption: 'Ocean Breeze', date: 'Memory #5', emoji: '🌊', title: 'FREE & HAPPY', subtitle: '奔赴山海与自由', colors: ['#1e3a8a', '#2563eb', '#172554'] },
+                { file: '6.jpg', caption: 'Make A Wish', date: 'Memory #6', emoji: '🕯️', title: 'LIGHT & HOPE', subtitle: '点亮心底所有愿望', colors: ['#0f2922', '#1e3a2f', '#091512'] }
             ];
             presetCards.forEach(cfg => {
                 addSurprisePhotoCard(createDefaultPolaroidTex(cfg), true);
                 const cardIdx = surprisePhotos.length - 1;
-                if (cfg.imgUrl) {
-                    const img = new Image();
-                    img.crossOrigin = 'anonymous';
-                    img.onload = () => {
-                        const card = surprisePhotos[cardIdx];
-                        if (!card || !Array.isArray(card.material) || !card.material[4]) return;
-                        const newTex = createImagePolaroidTex(img, cfg.caption, cfg.date);
-                        if (card.material[4].map) card.material[4].map.dispose();
-                        card.material[4].map = newTex; card.material[4].needsUpdate = true; card.userData.isDefault = false;
+                if (cfg.file) {
+                    const loadPhoto = (url, fallbackUrl) => {
+                        const img = new Image();
+                        img.crossOrigin = 'anonymous';
+                        img.onload = () => {
+                            const card = surprisePhotos[cardIdx];
+                            if (!card || !Array.isArray(card.material) || !card.material[4]) return;
+                            const newTex = createImagePolaroidTex(img, cfg.caption, cfg.date);
+                            if (card.material[4].map) card.material[4].map.dispose();
+                            card.material[4].map = newTex;
+                            card.material[4].needsUpdate = true;
+                            card.userData.isDefault = false;
+                        };
+                        img.onerror = () => {
+                            if (fallbackUrl) loadPhoto(fallbackUrl, null);
+                        };
+                        img.src = url;
                     };
-                    img.src = cfg.imgUrl;
+                    // 优先加载同源 ./photos/，失败则自动回退到 jsDelivr CDN
+                    loadPhoto('./photos/' + cfg.file, photoCdnBase + cfg.file);
                 }
             });
             layoutSurprisePhotos();
@@ -1784,10 +1793,10 @@
             window.addEventListener('pointerdown', unlockMusic, { passive: true });
             window.addEventListener('touchend', unlockMusic, { passive: true });
             window.addEventListener('click', unlockMusic, true);
-            // 进场 2 秒后在后台静默预加载照片墙，既不卡首屏开场动画，又能让拆礼盒时秒出照片
+            // 进场 0.8 秒后在后台静默预加载照片墙（优先同源 ./photos/，失败自动切 CDN）
             setTimeout(() => {
                 ensureGiftSurpriseWorld();
-            }, 2000);
+            }, 800);
             // 方案 C：进场前 3 秒专注渲染星光动画，3 秒后再自动加载并尝试播放生日歌
             setTimeout(() => {
                 if (!musicMuted && (!musicPlayer || musicContext?.state !== 'running')) {
