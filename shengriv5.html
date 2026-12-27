@@ -43,7 +43,7 @@
             return window.__mpLoadingPromise;
         };
     </script>
-    <!-- 异步加载 Google Fonts，避免弱网阻塞首屏渲染 -->
+    <!-- 方案 A：异步加载 Google Fonts，避免弱网阻塞首屏渲染 -->
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Serif+SC:wght@300;400;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Serif+SC:wght@300;400;600&display=swap" rel="stylesheet"></noscript>
     <style>
@@ -280,36 +280,6 @@
             white-space: nowrap;
             color: rgba(254, 243, 199, 0.85);
         }
-        /* 移动端专用 CSS 媒体查询，缩小预览窗并完整显示摄像头画面不裁切 */
-        @media (max-width: 768px) {
-            #camera-panel {
-                top: 8px;
-                left: 8px;
-                width: 152px;
-                padding: 5px;
-                border-radius: 8px;
-                overflow: hidden;
-            }
-            #camera-panel .video-box {
-                border-radius: 5px;
-            }
-            #webcam-video {
-                object-fit: contain !important;
-            }
-            #camera-panel .gesture-tips {
-                margin-top: 3px;
-                gap: 2px 4px;
-                font-size: 9px;
-                line-height: 1.3;
-                letter-spacing: -0.1px;
-                white-space: normal;
-            }
-            #camera-panel .gesture-tips > div {
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap;
-            }
-        }
     </style>
 </head>
 <body class="relative text-amber-50">
@@ -376,9 +346,9 @@
         </div>
         <div class="gesture-tips">
             <div>✊ 握拳: 变礼盒</div>
-            <div>🖐️ 张开: 拆盒子</div>
-            <div>👌 捏合: 抓照片</div>
-            <div>👋 挥手: 加速转</div>
+            <div>🖐️ 张开: 打开礼盒</div>
+            <div>👌 捏合: 抓取照片</div>
+            <div>👋 挥手: 加速旋转</div>
         </div>
     </div>
 
@@ -448,7 +418,6 @@
         let musicBuffer = null;
         let musicPlayer = null;
         let musicLoading = null;
-        let musicLabelTimer = null;
         let musicMuted = false;
         const songOffsets = [];
 
@@ -624,7 +593,7 @@
             buildAmbientStars();
             buildDeepStarfield();
             buildStarlightCake();
-            // 首屏暂不构建隐藏的照片墙与 72 个 3D 装饰物，等第一次拆礼盒或上传照片时懒加载
+            // 方案 B：首屏暂不构建隐藏的照片墙与 72 个 3D 装饰物，等第一次拆礼盒或上传照片时懒加载
             setupEvents();
         }
 
@@ -1192,14 +1161,14 @@
                 };
                 giftSurpriseGroup.add(mesh); surpriseOrnaments.push(mesh);
             }
-
+            const photoCdnBase = 'https://cdn.jsdelivr.net/gh/yufind111-hub/shengri@main/photos/';
             const presetCards = [
-                { imgUrl: './photos/1.jpg', caption: 'Happy Birthday', date: 'Special Day', emoji: '🎂', title: 'SWEET WISHES', subtitle: '愿你岁岁常欢愉', colors: ['#3b1d36', '#6b2158', '#1f0d1c'] },
-                { imgUrl: './photos/2.jpg', caption: 'Starlight Night', date: 'Memory #2', emoji: '✨', title: 'SHINING STAR', subtitle: '每一刻都闪闪发光', colors: ['#0c4a6e', '#0284c7', '#082f49'] },
-                { imgUrl: './photos/3.jpg', caption: 'Forever Young', date: 'Memory #3', emoji: '💐', title: 'ROSES & LOVE', subtitle: '被温柔与鲜花围绕', colors: ['#3f1d28', '#702940', '#210d14'] },
-                { imgUrl: './photos/4.jpg', caption: 'Golden Time', date: 'Memory #4', emoji: '🎁', title: 'BEST SURPRISE', subtitle: '所有美好如期而至', colors: ['#2b1d0e', '#4a3219', '#170f07'] },
-                { imgUrl: './photos/5.jpg', caption: 'Ocean Breeze', date: 'Memory #5', emoji: '🌊', title: 'FREE & HAPPY', subtitle: '奔赴山海与自由', colors: ['#1e3a8a', '#2563eb', '#172554'] },
-                { imgUrl: './photos/6.jpg', caption: 'Make A Wish', date: 'Memory #6', emoji: '🕯️', title: 'LIGHT & HOPE', subtitle: '点亮心底所有愿望', colors: ['#0f2922', '#1e3a2f', '#091512'] }
+                { imgUrl: photoCdnBase + '1.jpg', caption: 'Happy Birthday', date: 'Special Day', emoji: '🎂', title: 'SWEET WISHES', subtitle: '愿你岁岁常欢愉', colors: ['#3b1d36', '#6b2158', '#1f0d1c'] },
+                { imgUrl: photoCdnBase + '2.jpg', caption: 'Starlight Night', date: 'Memory #2', emoji: '✨', title: 'SHINING STAR', subtitle: '每一刻都闪闪发光', colors: ['#0c4a6e', '#0284c7', '#082f49'] },
+                { imgUrl: photoCdnBase + '3.jpg', caption: 'Forever Young', date: 'Memory #3', emoji: '💐', title: 'ROSES & LOVE', subtitle: '被温柔与鲜花围绕', colors: ['#3f1d28', '#702940', '#210d14'] },
+                { imgUrl: photoCdnBase + '4.jpg', caption: 'Golden Time', date: 'Memory #4', emoji: '🎁', title: 'BEST SURPRISE', subtitle: '所有美好如期而至', colors: ['#2b1d0e', '#4a3219', '#170f07'] },
+                { imgUrl: photoCdnBase + '5.jpg', caption: 'Ocean Breeze', date: 'Memory #5', emoji: '🌊', title: 'FREE & HAPPY', subtitle: '奔赴山海与自由', colors: ['#1e3a8a', '#2563eb', '#172554'] },
+                { imgUrl: photoCdnBase + '6.jpg', caption: 'Make A Wish', date: 'Memory #6', emoji: '🕯️', title: 'LIGHT & HOPE', subtitle: '点亮心底所有愿望', colors: ['#0f2922', '#1e3a2f', '#091512'] }
             ];
             presetCards.forEach(cfg => {
                 addSurprisePhotoCard(createDefaultPolaroidTex(cfg), true);
@@ -1356,14 +1325,6 @@
             }
         }
 
-        function noteToSemitones(note) {
-            const m = String(note).match(/^([A-G])([#b]?)(-?\d+)$/);
-            if (!m) return NaN;
-            const baseMap = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-            const accidental = m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0;
-            return baseMap[m[1]] + accidental - 9 + 12 * (Number(m[3]) - 4);
-        }
-
         async function renderBirthdaySongs() {
             const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
             const sampleRate = 44100;
@@ -1373,8 +1334,7 @@
             const bassEnv = { attack: 0.01, decay: 0.22, sustain: 0.05, release: 0.45 };
             function addNote(note, at, type, env, db) {
                 if (!note) return;
-                const semitones = noteToSemitones(note);
-                if (Number.isNaN(semitones)) return;
+                const semitones = 'C D EF G A B'.indexOf(note[0]) - 9 + 12 * (Number(note[1]) - 4);
                 const osc = offline.createOscillator(), level = offline.createGain();
                 osc.type = type; osc.frequency.value = 440 * Math.pow(2, semitones / 12);
                 const peak = Math.pow(10, db / 20), end = at + 0.25, amp = level.gain;
@@ -1445,8 +1405,7 @@
                     const Audio = window.AudioContext || window.webkitAudioContext;
                     musicContext = new Audio({ latencyHint: 'playback' });
                     musicContext.onstatechange = updateMusicLabel;
-                    if (musicLabelTimer) clearInterval(musicLabelTimer);
-                    musicLabelTimer = setInterval(() => { if (musicPlayer) updateMusicLabel(); }, 400);
+                    setInterval(() => { if (musicPlayer) updateMusicLabel(); }, 400);
                 }
                 const wasPlaying = musicPlayer && musicContext.state === 'running';
                 if (!forcePlay && wasPlaying) { switchBirthdaySong(playingSongIndex() + 1); return; }
@@ -1784,9 +1743,9 @@
                 surprisePhotos.forEach(card => { if (giftSurpriseGroup && card.parent !== giftSurpriseGroup) giftSurpriseGroup.attach(card); });
             }
 
-            // 放大查看照片时平滑将泛光降至 0.32，防止过曝；放回后恢复 0.95
+            // 方案一：放大查看照片时平滑将泛光降至 0.32，防止过曝；放回后恢复 0.95
             if (bloomPass) {
-                const targetBloom = focusedPhotoIdx >= 0 ? 0.25 : 0.85;
+                const targetBloom = focusedPhotoIdx >= 0 ? 0.32 : 0.95;
                 if (Math.abs(targetBloom - bloomPass.strength) > 0.002) {
                     bloomPass.strength += (targetBloom - bloomPass.strength) * Math.min(1, dt * 6.0);
                 }
@@ -1818,30 +1777,21 @@
         const startApp = function () {
             init();
             animate();
-            const removeUnlockListeners = () => {
-                window.removeEventListener('pointerdown', unlockMusic);
-                window.removeEventListener('touchend', unlockMusic);
-                window.removeEventListener('click', unlockMusic, true);
-            };
             const unlockMusic = (event) => {
                 if (musicMuted || event.target.closest?.('#btn-music')) return;
-                if (!musicPlayer || musicContext?.state !== 'running') {
-                    toggleBirthdayMusic(true).then(() => {
-                        if (musicPlayer && musicContext?.state === 'running') removeUnlockListeners();
-                    });
-                } else {
-                    removeUnlockListeners();
-                }
+                if (!musicPlayer || musicContext?.state !== 'running') toggleBirthdayMusic(true);
             };
             window.addEventListener('pointerdown', unlockMusic, { passive: true });
             window.addEventListener('touchend', unlockMusic, { passive: true });
             window.addEventListener('click', unlockMusic, true);
-            // 进场前 3 秒专注渲染星光动画，3 秒后再自动加载并尝试播放生日歌
+            // 进场 2 秒后在后台静默预加载照片墙，既不卡首屏开场动画，又能让拆礼盒时秒出照片
+            setTimeout(() => {
+                ensureGiftSurpriseWorld();
+            }, 2000);
+            // 方案 C：进场前 3 秒专注渲染星光动画，3 秒后再自动加载并尝试播放生日歌
             setTimeout(() => {
                 if (!musicMuted && (!musicPlayer || musicContext?.state !== 'running')) {
-                    toggleBirthdayMusic(true).then(() => {
-                        if (musicPlayer && musicContext?.state === 'running') removeUnlockListeners();
-                    });
+                    toggleBirthdayMusic(true);
                 }
             }, 3000);
         };
